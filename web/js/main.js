@@ -95,6 +95,7 @@
     setTimeout(function () { ccRemove(rec); }, CC_LIFE);
   }
   function cardPopup(id) { castCard('item', id); }
+  G.castCardPreview = function (id) { castCard('item', id); };      // 터치: 카드를 길게 누르면 쓸 때처럼 가운데에 띄운다(실제로 쓰지는 않음)
   function battleBgm() { return Math.random() < 0.5 ? 'bgm_battle' : 'bgm_battle_b'; }     // 일반 전투곡 2종을 섞어서
   function leadStackId(who) { var l = view.stacks[who]; var s = board.sel && board.sel.who === who ? vst(who, board.sel.sid) : null; return (s || l[0]).id; }
   var CARD_FX = { charm: 'fx_use_move', ration: 'fx_use_guard', powder: 'fx_use_bonus', shield: 'fx_use_foe', reroll: 'fx_use_adv', twin: 'fx_use_dice', atkdie: 'fx_use_dice', defdie: 'fx_use_dice',
@@ -969,6 +970,7 @@
           act(function () { return R.useCard(S, ME, idx); }, { o: 'card', idx: idx }); }; })(i, id);
       } else { c.className = 'abtn empty'; c.innerHTML = ''; c.disabled = true; }
       var slot = document.createElement('div'); slot.className = 'cslot'; slot.appendChild(c);
+      if (id) slot.dataset.cid = id;
       if (id) (function (cid) { slot.onmouseenter = function () { showCardTip(slot, cid); }; slot.onmouseleave = hideTip; })(id);
       cr.appendChild(slot);
     }

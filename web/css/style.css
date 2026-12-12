@@ -1099,3 +1099,20 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   #boardWrap > #btnRoll span { white-space: nowrap; font-size: 16px; }
   #boardWrap > #items .ttl { top: 4px; right: 4px; }
 }
+
+/* v0.52.4 */
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
+  #side .rollbtn { margin-top: auto; }
+  #boardWrap > #items { padding-top: 40px; }
+  #boardWrap > #items .cslot { transform: rotate(-20deg); margin-left: -22px; }
+  #boardWrap > #items .ttl { top: 0; }
+  #dock #pieces { zoom: 1.5; }
+  #dock .pwrap { display: flex; flex-direction: column; align-items: stretch; }
+  #dock .pwrap > .pcard { height: auto; }
+  #dock .pabs { position: static; right: auto; top: auto; justify-content: center; margin-top: 3px; pointer-events: auto; }
+  #boardLog { bottom: 150px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #dock #pieces { zoom: 1.15; }
+  #boardLog { bottom: 120px; }
+}

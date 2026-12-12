@@ -10,7 +10,10 @@
     sx = t.clientX; sy = t.clientY;
     timer = setTimeout(function () {
       fired = true;
-      try { target.onmouseenter(new MouseEvent('mouseenter')); } catch (x) {}
+      try {
+        var cid = target.dataset && target.dataset.cid;
+        if (cid && window.castCardPreview) window.castCardPreview(cid); else target.onmouseenter(new MouseEvent('mouseenter'));
+      } catch (x) {}
     }, 450);
   }, { passive: true, capture: true });
   document.addEventListener('touchmove', function (e) {
@@ -33,7 +36,7 @@
   var mq = window.matchMedia ? window.matchMedia(Q) : null, phs = {};
   function placeItems() {
     var bw = document.getElementById('boardWrap'); if (!bw) return;
-    ['items', 'btnRoll'].forEach(function (id) {
+    ['items'].forEach(function (id) {
       var el = document.getElementById(id); if (!el) return;
       if (!phs[id]) { phs[id] = document.createComment(id); el.parentNode.insertBefore(phs[id], el); }
       if (mq && mq.matches) { if (el.parentNode !== bw) bw.appendChild(el); }

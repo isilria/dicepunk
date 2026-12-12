@@ -775,3 +775,9 @@ grant select, insert on chat to anon;
 - 아이템 카드(`#items`): 판 배경 없이 카드 모양(`ui_item_card_frame.png`)만, 오른쪽부터 채워 왼쪽으로 -35° 기울여 겹쳐 세움. 사용 가능(`.ready`)하면 흰 테두리 글로우, 누르면 사용, 길게 누르면 설명(touch.js 길게 누르기 → showCardTip). 크레딧 수는 부채꼴 오른쪽 위 작은 칩.
 - 내 말 초상 줄 `#dock #pieces { zoom: 1.3 }`.
 - sw.js VER 'dp-v0.52.3'.
+
+## v0.52.4
+- 주사위 굴리기 버튼: 다시 오른쪽 옆 칸(맨 아래)으로. (`touch.js placeItems`는 이제 `#items`만 옮김)
+- 아이템 카드 부채꼴 기울기 -20°. 카드를 **길게 누르면** 쓸 때처럼 가운데에 카드가 뜸(`G.castCardPreview` → `castCard('item', id)`, 실제 사용은 아님). 카드 슬롯에 `data-cid`.
+- 내 말 초상 줄 zoom 1.5(가로 폰 1.15), 특수능력 칩(`.pabs`)은 초상 아래 줄로 내려 초상을 가리지 않게.
+- sw.js VER 'dp-v0.52.4'.
