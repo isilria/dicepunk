@@ -965,7 +965,7 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   #mapsel .sheet { max-height: 100%; overflow: auto; }
 }
 /* 가로 폰: 출격 준비를 왼쪽(설정·자리)과 오른쪽(영웅 목록)으로 나눈다 */
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
   #select .sheet.wide { width: 100%; height: 100%; display: grid; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto; column-gap: 12px; align-content: start; padding: 8px 12px; }
   #select .sheet > * { grid-column: 1; min-width: 0; }
   #select .sheet > .filters { grid-column: 2; grid-row: 1 / 2; align-self: start; }
@@ -979,7 +979,7 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   #select .budget { flex-wrap: wrap; gap: 4px; margin: 2px 0; }
   #select h2 { font-size: 17px; }
 }
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
   #select .row { flex-wrap: wrap; gap: 6px; }
   #select .row .big { flex: 1 1 100%; order: -1; font-size: 20px; }
   #select .row .pill { flex: 1 1 0; padding: 6px 8px !important; font-size: 13px; }
@@ -989,7 +989,7 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   #select .nameinp { max-width: 110px; }
 }
 /* 가로 폰(높이 560 이하): 게임 화면 — 보드를 최대한 크게, 말 고르기 줄은 보드 위에 얹고, 옆 칸은 좁고 간결하게 */
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
   #app { padding: 3px 6px 4px; gap: 3px; max-width: none; }
   header h1, #attrbar { display: none; }
   header { min-height: 0; padding: 0; justify-content: flex-end; position: absolute; right: 214px; top: 6px; z-index: 12; }
@@ -1016,7 +1016,7 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   .rollbtn span { font-size: 15px; } .rollbtn small { display: none; }
   #side > #log { display: none; }
 }
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
   main { grid-template-columns: minmax(0, 1fr) 190px; }
   header { right: 198px; top: 4px; height: auto; align-items: flex-start; }
   #side { width: 190px; min-width: 0; }
@@ -1025,7 +1025,7 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   #items .arow, #actions .arow { gap: 4px; flex-wrap: wrap; }
   #side .panel.foe .prog, #side .panel.me .prog { display: none; }
 }
-@media (max-height: 560px) and (orientation: landscape) {
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
   #side > * { width: 100%; }
   header { top: 6px; z-index: 15; }
   header .pill { padding: 4px 10px; min-height: 30px; font-size: 12px; line-height: 1.1; }
@@ -1038,4 +1038,4 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
 #rotateHint b { display: block; font-size: 56px; margin-bottom: 14px; }
 #rotateHint span { display: block; font-size: 22px; font-weight: 700; }
 #rotateHint em { display: block; font-style: normal; font-size: 15px; margin-top: 8px; opacity: .9; }
-@media (orientation: portrait) and (max-width: 700px) { #rotateHint { display: flex; } }
+@media (orientation: portrait) and (max-width: 700px) { #rotateHint { display: flex !important; } }

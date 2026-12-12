@@ -194,6 +194,11 @@
   function fitWindow() { var se = document.getElementById('select'), baseH = se && !se.classList.contains('hidden') ? 800 : 720, z = Math.max(0.5, Math.min(1, innerWidth / 1100, innerHeight / baseH)); document.documentElement.style.zoom = z < 0.995 ? String(z) : ''; }
   window.addEventListener('resize', fitWindow); fitWindow();
   try { new MutationObserver(fitWindow).observe(document.getElementById('select'), { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+  var touchPtr = false, armedHero = null;
+  document.addEventListener('pointerdown', function (e) {
+    touchPtr = e.pointerType === 'touch' || e.pointerType === 'pen';
+    if (!e.target.closest || !e.target.closest('#select .card')) { armedHero = null; hideTip(); }
+  }, true);
   function showTip(card, h) {
     var ov = $('select'); if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'herotip'; ov.appendChild(tipEl); }
     var ab = D.ABILITIES[h.id], a = D.ATTRS[h.attr];
@@ -282,8 +287,12 @@
       var fe = document.createElement('img'); fe.className = 'fac'; fe.src = 'img/' + FAC_IMG[h.fac] + '.png'; fe.alt = h.fac; fe.title = h.fac; box.appendChild(fe);
       c.appendChild(box);
       var b = document.createElement('b'); b.style.color = UI_ATTR[h.attr]; b.innerHTML = aic(h.attr) + h.name; c.appendChild(b);
-      c.onmouseenter = function () { showTip(c, h); }; c.onmouseleave = hideTip;
-      c.onclick = function () { if (used || blocked) return; var k = sel.indexOf(null); if (k < 0) return; sel[k] = h.id; renderSelect(); };
+      c.onmouseenter = function () { showTip(c, h); }; c.onmouseleave = function () { if (!touchPtr) hideTip(); };   // 터치에서는 설명이 눌러둔 채로 남게
+      c.onclick = function () {
+        if (used || blocked) return;
+        if (touchPtr && armedHero !== h.id) { armedHero = h.id; showTip(c, h); return; }   // 터치: 첫 번째 누름은 설명만, 같은 카드를 다시 누르면 선택
+        var k = sel.indexOf(null); if (k < 0) return; armedHero = null; sel[k] = h.id; renderSelect();
+      };
       cards.appendChild(c);
     });
     // 거르기 칩
