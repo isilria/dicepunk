@@ -1151,3 +1151,7 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   #sideTabsBody #chatSend { padding: 0 10px; font-size: 13px; min-height: 30px; }
   #sideTabsBody #chatPanel .cemo { display: none; }
 }
+
+/* v0.52.7 노치·다이내믹 아일랜드·상태 표시줄 영역(safe area)을 비켜서 그린다 (viewport-fit=cover) */
+html, body { box-sizing: border-box; }
+body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }

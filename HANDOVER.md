@@ -793,3 +793,8 @@ grant select, insert on chat to anon;
 - `touch.js`: `window.isCompact()`, 조건이 바뀌면(`matchMedia change`) `placeItems()` + `relayoutPanels()` 호출.
 - 온라인 채팅 탭은 실제 멀티로는 아직 시험하지 못함(혼자하기 + 데스크톱 배치만 확인).
 - sw.js VER 'dp-v0.52.6'.
+
+## v0.52.7 — 노치·다이내믹 아일랜드 비켜 그리기
+- `body`에 `env(safe-area-inset-*)` 패딩(이미 `viewport-fit=cover` + 상태줄 black-translucent라 화면이 노치 밑까지 들어가던 것을 해결). 기기 이름을 판별하는 대신 OS가 알려 주는 안전 영역을 쓰므로 모든 아이폰/아이패드에 자동 적용. 데스크톱은 값이 0이라 변화 없음.
+- 실제 기기에서는 아직 확인 못 함.
+- sw.js VER 'dp-v0.52.7'.
