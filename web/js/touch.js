@@ -1,0 +1,30 @@
+/* 터치: 마우스를 올려야 나오는 설명(말풍선 툴팁)을 '길게 누르기'로도 볼 수 있게 한다.
+   - 0.45초 이상 누르고 있으면 그 칸/카드의 설명이 뜨고, 손을 떼면 잠시 뒤 사라진다. 이때는 선택·클릭이 일어나지 않는다. */
+(function () {
+  'use strict';
+  var timer = null, target = null, fired = false, sx = 0, sy = 0;
+  function holder(el) { while (el && el !== document.body) { if (typeof el.onmouseenter === 'function') return el; el = el.parentNode; } return null; }
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches[0]; if (!t || e.touches.length > 1) return;
+    fired = false; target = holder(e.target); if (!target) return;
+    sx = t.clientX; sy = t.clientY;
+    timer = setTimeout(function () {
+      fired = true;
+      try { target.onmouseenter(new MouseEvent('mouseenter')); } catch (x) {}
+    }, 450);
+  }, { passive: true, capture: true });
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; if (!t || !timer) return;
+    if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) { clearTimeout(timer); timer = null; }
+  }, { passive: true, capture: true });
+  function end(e) {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (fired && target) {
+      var tg = target; fired = false;
+      if (e.cancelable) e.preventDefault();                              // 길게 눌렀을 때는 클릭으로 이어지지 않게
+      setTimeout(function () { try { if (tg.onmouseleave) tg.onmouseleave(new MouseEvent('mouseleave')); } catch (x) {} }, 1800);
+    }
+  }
+  document.addEventListener('touchend', end, { passive: false, capture: true });
+  document.addEventListener('touchcancel', end, { passive: false, capture: true });
+})();

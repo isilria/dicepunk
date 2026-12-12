@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="rotateHint"><div><b>📱 → 🔄</b><span>폰을 가로로 돌려 주세요</span><em>화면 회전 잠금이 켜져 있으면 꺼 주세요</em></div></div>
 <div id="app">
   <header>
     <h1>다이스펑크</h1>
@@ -81,7 +82,7 @@
       <label>효과음 <b id="setSfxV">70</b></label><input type="range" min="0" max="100" step="1" id="setSfx">
       <button class="pill ghost" id="setClose">닫기</button>
     </div>
-    <div class="mfoot"><span id="menuRec"></span><span>v0.51.3</span></div>
+    <div class="mfoot"><span id="menuRec"></span><span>v0.52.0</span></div>
   </div>
 
   <div id="olHome" class="overlay hidden" style="z-index:26">
@@ -124,7 +125,7 @@
   <div id="select" class="overlay">
     <div class="sheet wide">
       <h2 id="selTitle">출격 준비 · 한울</h2>
-      <p>영웅 3명을 골라 공격 → 지원 → 방어 순서로 세우세요. 영웅마다 포인트가 있고, 고른 3명의 합이 예산 안이어야 해요. 비싼 영웅(9점 이상)은 최대 2명까지예요. 카드 위에 마우스를 올리면 설명이 나와요.</p>
+      <p>영웅 3명을 골라 공격 → 지원 → 방어 순서로 세우세요. 영웅마다 포인트가 있고, 고른 3명의 합이 예산 안이어야 해요. 비싼 영웅(9점 이상)은 최대 2명까지예요. 카드 위에 마우스를 올리거나(폰은 길게 누르면) 설명이 나와요.</p>
       <div class="budget" id="matchopts"><span class="bl">유저명</span><input id="userName" class="nameinp" type="text" maxlength="8" placeholder="내 이름" autocomplete="off"><span class="bl" style="margin-left:14px">사람</span><span id="humChips"></span><span class="bl" style="margin-left:14px">AI</span><span id="foeChips"></span></div>
       <div class="budget" id="budget"></div>
       <div class="slots" id="slots"></div>
@@ -178,6 +179,7 @@
 <script src="js/menubg.js"></script>
 <script src="js/netcfg.js"></script>
 <script src="js/net.js"></script>
+<script src="js/touch.js"></script>
 <script src="js/main.js"></script>
 <script>
 /* 폰/브라우저에서만 서비스워커(오프라인 저장)를 켠다. 윈도우 셸(WebView2)과 파일로 열 때는 건너뛴다. */

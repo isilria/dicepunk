@@ -748,3 +748,13 @@ grant select, insert on chat to anon;
 - 서비스워커: 코드(html/js/css)는 네트워크 우선·실패 시 저장본, 그림·글꼴은 저장본 우선(처음 쓸 때 저장), 소리(Range 요청)와 다른 도메인(Supabase)은 건드리지 않음. 업데이트하면 `sw.js`의 `VER`을 올릴 것(옛 저장본 삭제).
 - 윈도우 셸(WebView2)·localhost·file://에서는 서비스워커를 등록하지 않는다.
 - 폰에서 쓰려면 GitHub Pages 등 https 호스팅 필요(저장소 isilria/dicepunk, Pages는 아직 꺼 둠). 폰 가로 화면 레이아웃·터치 조작은 다음 단계.
+
+## v0.52.0 — 폰·태블릿(가로) 화면
+- `css/style.css` 끝에 폰/태블릿 블록 추가(미디어쿼리만 사용, 데스크톱 기본 화면은 그대로):
+  - `(pointer: coarse)`: 버튼 최소 높이 38px, 호버 전용 효과 끔.
+  - `(max-height: 760px)`: 출격 준비 설명 문단 숨김, 카드·여백 축소 → 버튼이 한 화면에 들어옴.
+  - `(max-height: 560px) and (orientation: landscape)`(가로 폰): 출격 준비는 왼쪽 설정·자리 / 오른쪽 영웅 목록 2단, 게임 화면은 보드 전체 화면 + 말 고르기 줄을 보드 아래 왼쪽에 얹고(#dock absolute) 오른쪽 190px 옆 칸(패널·카드·굴리기), 헤더 도구는 보드 위 오른쪽에 작게, 카드 연출(#fxCards)은 0.6배.
+  - 세로로 든 폰(`orientation: portrait` and `max-width: 700px`): `#rotateHint` 안내가 전체를 덮음.
+- `js/touch.js`(신규, main.js 앞): 호버(onmouseenter) 설명을 **길게 누르기(0.45초)**로도 보이게. 길게 눌렀을 땐 클릭이 일어나지 않음.
+- PWA `sw.js` VER 'dp-v0.52.0'.
+- 테스트: Playwright로 844x390(폰), 1148x650(태블릿), 1280x720, 1366x650에서 메뉴→출격→게임→전투까지 터치로 진행, 오류 없음. 실제 폰 확인은 아직.
