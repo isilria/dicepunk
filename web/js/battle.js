@@ -128,6 +128,7 @@
     this.bossBg = !!(o.mob && o.mob.boss);
     this.bgImg = G.Assets.bg(this.bossBg ? 'boss' : 'far') || G.Assets.get('bg_battle_dongnae');
     this.bg = this.bossBg ? ['#3a1a1c', '#5a2626', '#2a1414'] : ['#1f2a44', '#34466a', '#242c3e'];
+    this.initDice(e);
   };
 
   Battle.prototype.front = function (side) { return side === 'L' ? this.L.front : this.R.front; };
@@ -153,7 +154,8 @@
     this.setPose(u, 'idle');
   };
 
-  Battle.prototype.throwDice = function (side, vals, tone) {
+  // 주사위는 전투가 열리자마자 각자 머리 위에 떠 있고(물음표), 공격·방어 모션과 함께 제자리에서 돌다가 값이 나온다.
+  Battle.prototype.mkDice = function (side, vals, tone) {
     var self = this, n = vals.length, L = side === 'L';
     var cx = L ? 250 : 550, cy = 188, size = 58;
     var perRow = n <= 3 ? n : Math.ceil(n / 2), rows = n <= 3 ? 1 : 2;
@@ -165,12 +167,22 @@
         idx++;
       }
     }
-    var jobs = [];
     vals.forEach(function (v, i) {
-      var d = { side: side, val: v, sx: L ? 230 : 570, sy: 340, tx: ps[i].x, ty: ps[i].y, t: 0, size: size, tone: tone, vis: false,
-                spin: (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 6), seed: Math.floor(Math.random() * 6) };
-      self.dice.push(d);
-      jobs.push(self.wait(i * 100).then(function () { d.vis = true; return self.tween(d, 't', 1, 1050, lin); }));
+      self.dice.push({ side: side, val: v, tx: ps[i].x, ty: ps[i].y, t: 0, size: size, tone: tone, vis: true, state: 'idle',
+                       spin: (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 6), seed: Math.floor(Math.random() * 6), ph: Math.random() * 6.28 });
+    });
+  };
+  Battle.prototype.initDice = function (e) {
+    if (!e || !e.atk || !e.def) return;
+    this.mkDice(this.atkSide, e.atk.dice, 'atk');
+    this.mkDice(this.defSide, e.def.dice, e.kind === 'mob' ? 'mob' : 'def');
+  };
+  Battle.prototype.rollDice = function (side) {
+    var self = this, jobs = [], i = 0;
+    this.dice.forEach(function (d) {
+      if (d.side !== side || d.state !== 'idle') return;
+      var k = i++;
+      jobs.push(self.wait(k * 90).then(function () { d.state = 'spin'; return self.tween(d, 't', 1, 1000, lin); }).then(function () { d.state = 'done'; }));
     });
     return Promise.all(jobs).then(function () { return self.wait(200); });
   };
@@ -271,7 +283,7 @@
     // 1) 공격 측: 공격 모션 + 주사위 굴림
     await Promise.all([
       this.lunge(atkFront, this.atkSide === 'L' ? 1 : -1, 60, 800),
-      this.throwDice(this.atkSide, e.atk.dice, 'atk')
+      this.rollDice(this.atkSide)
     ]);
     await this.showTotal(this.atkSide, e.atk.total, o.subAtk);
     await this.wait(300);
@@ -279,7 +291,7 @@
     // 2) 방어 측: 방어 자세 + 주사위 굴림
     await Promise.all([
       this.hop(defFront),
-      this.throwDice(this.defSide, e.def.dice, e.kind === 'mob' ? 'mob' : 'def')
+      this.rollDice(this.defSide)
     ]);
     await this.showTotal(this.defSide, e.def.total, o.subDef);
     await this.wait(550);
@@ -423,22 +435,29 @@
 
   Battle.prototype.drawDie = function (d, now) {
     if (!d.vis) return;
-    var c = this.ctx, t = d.t;
-    var x = d.sx + (d.tx - d.sx) * Math.min(1, t * 1.12);
-    var y = d.sy + (d.ty - d.sy) * t - 170 * 4 * t * (1 - t);
-    if (t > 0.8) y -= Math.sin((t - 0.8) / 0.2 * Math.PI) * 16;
-    var rot = (1 - t) * d.spin;
-    var face = t < 0.86 ? ((Math.floor(now / 70) + d.seed) % 6) + 1 : d.val;
-    var s = d.size * (0.85 + 0.15 * Math.min(1, t * 3));
+    var c = this.ctx, t = d.t, idle = d.state === 'idle';
+    var x = d.tx, y = d.ty, rot, face, s = d.size;
+    if (idle) {                                              // 머리 위에서 살짝 둥둥
+      y += Math.sin(now / 420 + d.ph) * 4; rot = Math.sin(now / 700 + d.ph) * 0.06; face = 0;
+    } else {
+      rot = (1 - t) * d.spin;
+      y -= Math.abs(Math.sin(t * Math.PI * 3)) * 16 * (1 - t);   // 제자리에서 통통 튀며 돈다
+      face = t < 0.82 ? ((Math.floor(now / 70) + d.seed) % 6) + 1 : d.val;
+      if (t > 0.82) s *= 1 + 0.2 * Math.sin((t - 0.82) / 0.18 * Math.PI);   // 값이 나올 때 톡 커졌다 돌아온다
+    }
     c.save(); c.translate(x, y); c.rotate(rot);
     c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(-s / 2 + 3, -s / 2 + 5, s, s);
     c.fillStyle = TONE[d.tone] || '#f7f1e1'; c.strokeStyle = '#2b2118'; c.lineWidth = 4;
     this.rr(c, -s / 2, -s / 2, s, s, 10); c.fill(); c.stroke();
     c.fillStyle = '#2b2118';
-    var pips = PIPS[face], g = s / 3.6;
-    for (var i = 0; i < pips.length; i++) {
-      var p = pips[i], px = (p % 3 - 1) * g, py = (Math.floor(p / 3) - 1) * g;
-      c.beginPath(); c.arc(px, py, s * 0.075, 0, 6.283); c.fill();
+    if (!face) {
+      c.font = 'bold ' + Math.round(s * 0.62) + 'px ' + this.font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, 2);
+    } else {
+      var pips = PIPS[face], g = s / 3.6;
+      for (var i = 0; i < pips.length; i++) {
+        var p = pips[i], px = (p % 3 - 1) * g, py = (Math.floor(p / 3) - 1) * g;
+        c.beginPath(); c.arc(px, py, s * 0.075, 0, 6.283); c.fill();
+      }
     }
     c.restore();
   };

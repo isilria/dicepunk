@@ -798,3 +798,8 @@ grant select, insert on chat to anon;
 - `body`에 `env(safe-area-inset-*)` 패딩(이미 `viewport-fit=cover` + 상태줄 black-translucent라 화면이 노치 밑까지 들어가던 것을 해결). 기기 이름을 판별하는 대신 OS가 알려 주는 안전 영역을 쓰므로 모든 아이폰/아이패드에 자동 적용. 데스크톱은 값이 0이라 변화 없음.
 - 실제 기기에서는 아직 확인 못 함.
 - sw.js VER 'dp-v0.52.7'.
+
+## v0.52.8 — 전투 주사위 연출
+- 주사위가 전투가 열릴 때부터 각자 머리 위에 떠 있음(물음표 + 둥실). 공격/방어 모션과 함께 **제자리에서 통통 튀며 돌다가** 값이 나오고 톡 커졌다 돌아옴. (battle.js: `throwDice` 삭제 → `mkDice/initDice/rollDice`, `drawDie` 새로)
+- `setup()`이 끝에서 `initDice(e)`를 호출하므로 거위발 선택 단계(`preChoose`)에서도 주사위가 떠 있음. 규칙·결과 계산은 그대로(연출만 변경).
+- sw.js VER 'dp-v0.52.8'.
