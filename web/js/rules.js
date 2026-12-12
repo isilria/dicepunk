@@ -155,6 +155,7 @@
   // more: 3·4번째 플레이어 [{party, ai}], names: 표시 이름 배열(선택)
   function createGame(partyP, partyA, seed, ai, more, names) {
     ai = ai || [false, true]; more = more || []; names = names || [];
+    if (D.MAPID) D.useMap(D.MAPID, seed || 1);        // 판마다 칸 배치가 달라진다(같은 시드 = 같은 배치, 온라인·되감기 호환)
     var mobs = {};
     D.MAP.forEach(function (t) {
       if (t.type === 'mob') { var m = D.MOB_TYPES[t.mob]; mobs[t.i] = { alive: true, name: m.name, grade: m.grade, dice: m.dice, bonus: m.bonus, hpLoss: m.hpLoss, wear: 0 }; }

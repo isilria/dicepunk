@@ -822,3 +822,8 @@ grant select, insert on chat to anon;
 - 전투 시작 때 거위발/자폭을 묻던 창과 '거위발 사용' 버튼을 없앰. 전투 화면이 굴리기 전에 열려 있는 동안 해당 카드(#items)가 흰 테두리로 빛나고, 누르면 사용(되감기 방식은 그대로: `decisions`에 true).
 - battle.js `preChoose(e,o,reg)`: reg(fn)로 카드 버튼이 결정을 넘김. main.js `fightWin`/`fightWinReg(cid)`; 자폭(blastAsk)도 같은 창을 사용(다음 fight 이벤트의 전투 화면을 먼저 엶).
 - 쓰지 않으면 주사위 굴리기 버튼(또는 Space)으로 진행.
+
+## v0.53.3 — 판마다 칸 배치 섞기(로그라이크)
+- `CFG.RANDOM_TILES: true`. `createGame(…, seed)`가 `D.useMap(D.MAPID, seed)`로 맵을 다시 만들어, 같은 시드면 같은 배치(온라인·되감기 호환), 다른 시드면 다른 배치.
+- data.js `shuffledSpec`: 6칸 묶음 안에서만 칸 종류를 섞음(난이도 곡선·종류별 개수 유지). 시작/골/보스/갈림길/도시 특수칸/갈래 길 칸은 고정. 거점·특수·새 타일 5종은 그 뒤에 빈 칸으로 자동 배치.
+- 시뮬(2·4인): 평균 길이·승률 분포 이전과 비슷.

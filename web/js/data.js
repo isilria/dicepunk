@@ -11,7 +11,7 @@
     HP_RESPAWN: 8,         // HP가 0이 되면 시작점으로 귀환해서 이 값으로 회복
     ROUT_DIFF: 7,          // 원작: 판정 차이가 이 값 이상이면 진 쪽은 시작점으로 귀환
     PUSH_CAP: 6,           // 전투 패배 시 최대 밀려나는 칸 수
-    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, DOUBLE_BONUS: 2, TRAP_TURNS: 3, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: true, TIME_ATTR: true, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
+    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, RANDOM_TILES: true, DOUBLE_BONUS: 2, TRAP_TURNS: 3, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: true, TIME_ATTR: true, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
     DRUM_BUFF: 2,
     NET_ATK_SUP: 3,        // 넷러너가 지원일 때 공격 보조에 더해지는 값
     DECK_SUP: 0,           // 덱커가 지원일 때 공격·방어 보조 양쪽에 더해지는 값
@@ -265,11 +265,32 @@
   // ── 도시별 맵: window.MAPDEFS(mapdefs.js)에서 읽는다. D.useMap(도시)로 바꾸면 MAP/GOAL/PROG가 그 도시 것으로 바뀐다 ──
   // 칸 속성: nx=다음 칸(갈래 끝이면 합류 칸), blk=갈래 시작 칸 번호(본선은 -1), fk=갈림길이면 갈래 첫 칸
   var MAP = [], GOAL = 47, SECRET_START = 1e9, PROG = [], FORKS = [], CUR_MAP = '';
-  function buildMap(id) {
+  // 판마다 칸 배치 섞기(로그라이크): 같은 도시라도 시드가 다르면 칸 종류의 순서가 달라진다. 6칸 묶음 안에서만 섞어 난이도 곡선(앞은 쉽고 뒤는 어려움)과 종류별 개수는 그대로 둔다.
+  // 시작·골·보스·갈림길·도시 특수칸과 갈래 길(alts) 칸은 자리를 지킨다.
+  function shuffledSpec(d, seed) {
+    var spec = d.spec.slice();
+    if (!seed || !CFG.RANDOM_TILES) return spec;
+    var s = (seed >>> 0) ^ 0x9e3779b9, rnd = function () { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    var inAlt = {}; d.alts.forEach(function (a) { for (var i = 0; i < a.m; i++) inAlt[a.start + i] = true; });
+    var fixed = function (k) { var t = spec[k].split(':')[0]; return k === 0 || k >= d.goal || inAlt[k] || t === 'start' || t === 'goal' || t === 'boss' || t === 'fork' || t === 'special'; };
+    var chunk = [];
+    function flush() {
+      var vals = chunk.map(function (k) { return spec[k]; });
+      for (var i = vals.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), x = vals[i]; vals[i] = vals[j]; vals[j] = x; }
+      chunk.forEach(function (k, n) { spec[k] = vals[n]; }); chunk = [];
+    }
+    for (var k = 1; k < d.goal; k++) {
+      if (fixed(k)) { flush(); continue; }
+      chunk.push(k); if (chunk.length >= 6) flush();
+    }
+    flush();
+    return spec;
+  }
+  function buildMap(id, seed) {
     var d = window.MAPDEFS[id], i;
     CUR_MAP = id; GOAL = d.goal; FORKS = d.alts;
     MAP.length = 0; PROG.length = 0;
-    d.spec.forEach(function (s, k) {
+    shuffledSpec(d, seed).forEach(function (s, k) {
       var p = s.split(':'), t = { i: k, type: p[0], nx: k + 1, blk: -1 };
       if (t.type === 'flag') t.attr = p[1];
       if (t.type === 'mob') t.mob = p[1];
@@ -348,7 +369,7 @@
     });
   }
   buildMap('seoul');
-  function useMap(id) { buildMap(id); G.DATA.GOAL = GOAL; G.DATA.FORKS = FORKS; G.DATA.MAPID = id; }
+  function useMap(id, seed) { buildMap(id, seed); G.DATA.GOAL = GOAL; G.DATA.FORKS = FORKS; G.DATA.MAPID = id; }
 
   // 타일 표시 이름(화면용)
   var TILE_LABEL = {
