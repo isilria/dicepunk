@@ -980,12 +980,14 @@
     for (var i = 0; i < D.CFG.HAND_MAX; i++) {
       var id = view.cards[ME][i], c = document.createElement('button');
       if (id) {
-        var atFight = id === 'reroll' || id === 'selfdestruct';          // 거위발·자폭은 전투가 시작될 때 물어보며 쓴다
-        c.className = 'abtn card' + (can && !atFight ? ' ready' : '') + (atFight ? ' fightonly' : '');
-        c.innerHTML = '<img src="img/ui_item_' + id + '.png" alt=""><b>' + D.CARDS[id].name + '</b>' + (atFight ? '<small>전투 화면에서</small>' : '');
+        var atFight = id === 'reroll' || id === 'selfdestruct';          // 거위발·자폭은 전투 화면(굴리기 전)에서 카드를 눌러 쓴다
+        var fwOn = !!(fightWin && fightWin.cid === id);
+        c.className = 'abtn card' + ((atFight ? fwOn : can) ? ' ready' : '') + (atFight ? ' fightonly' : '');
+        c.innerHTML = '<img src="img/ui_item_' + id + '.png" alt=""><b>' + D.CARDS[id].name + '</b>' + (atFight ? '<small>전투 때</small>' : '');
         c.disabled = atFight ? false : !can;
-        if (atFight) { c.style.cursor = 'help'; }
+        if (atFight && !fwOn) { c.style.cursor = 'help'; }
         (function (idx, cid) { c.onclick = function () {
+          if (cid === 'reroll' || cid === 'selfdestruct') { if (fightWin && fightWin.cid === cid) fightWin.pick(true); return; }
           if (cid === 'coord') { pickCoord().then(function (arg) { if (arg) act(function () { return R.useCard(S, ME, idx, arg); }, { o: 'card', idx: idx, arg: arg }); }); return; }
           act(function () { return R.useCard(S, ME, idx); }, { o: 'card', idx: idx }); }; })(i, id);
       } else { c.className = 'abtn empty'; c.innerHTML = ''; c.disabled = true; }
@@ -1112,6 +1114,8 @@
 
   // 한 턴 진행. 전투 직전에 거위발을 물어보면(rerollAsk) 답을 받고, '예'면 같은 주사위로 되감아 그 전투부터 다시 계산한다.
   // tid: 온라인에서 이 턴의 기록 번호(결정을 이 번호에 묶어 올린다)
+  var fightWin = null;           // 전투 화면이 굴리기 전에 열려 있을 때, 쓸 수 있는 전투용 카드({cid, pick})
+  function fightWinReg(cid) { return function (fn) { fightWin = fn ? { cid: cid, pick: fn } : null; renderActions(); }; }
   async function doTurn(sid, tid) {
     var snap = R.snapshot(S), dec = {}, ev = R.takeTurn(S, sid, dec);
     for (var i = 0; i < ev.length; i++) {
@@ -1146,7 +1150,12 @@
         dec[e.n] = gans;
         R.restore(S, snap); ev = R.takeTurn(S, sid, dec); e = ev[i];
       } else if (e.t === 'blastAsk' && !S.players[e.who].ai) {
-        var yesB = await decide(e, tid, function () { return askYesNo('자폭 프로토콜을 쓸까요?', '전투 없이 두 말 모두 시작점으로 돌아갑니다'); });
+        var bfj = -1; for (var bk = i + 1; bk < ev.length; bk++) if (ev[bk].t === 'fight') { bfj = bk; break; }
+        var bev = ev, bfi = bfj;
+        var yesB = await decide(e, tid, async function () {
+          if (bfi >= 0) { var bfe = bev[bfi]; hideBalloon(); G.Bgm.play(bfe.boss ? 'bgm_boss' : battleBgm()); return await battle.preChoose(bfe, fightOpts(bfe), fightWinReg('selfdestruct')); }
+          return false;
+        });
         dec[e.n] = yesB;
         R.restore(S, snap); ev = R.takeTurn(S, sid, dec); e = ev[i];
       } else if (e.t === 'rerollAsk' && !S.players[e.who].ai) {
@@ -1156,9 +1165,9 @@
           if (rfj >= 0) {                                  // 전투 화면을 먼저 열고, 굴리기 전에 거위발을 고른다
             var fev = rev[rfj]; hideBalloon();
             G.Bgm.play(fev.boss ? 'bgm_boss' : battleBgm());
-            return await battle.preChoose(fev, fightOpts(fev));
+            return await battle.preChoose(fev, fightOpts(fev), fightWinReg('reroll'));
           }
-          return await askYesNo('거위발을 쓸까요?', '전투 주사위를 두 번 굴려 높은 쪽을 씁니다');
+          return false;
         });
         dec[e.n] = yes;
         if (yes) { R.restore(S, snap); ev = R.takeTurn(S, sid, dec); e = ev[i]; }

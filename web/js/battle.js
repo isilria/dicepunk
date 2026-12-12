@@ -242,7 +242,7 @@
   };
 
   // 전투 화면을 먼저 열고, 굴리기 전에 거위발을 쓸지 고르게 한다 (true = 거위발 사용). 고른 뒤에도 화면은 열어 두고 play()가 이어받는다.
-  Battle.prototype.preChoose = async function (e, o) {
+  Battle.prototype.preChoose = async function (e, o, reg) {     // reg(fn): 화면 밖 카드 버튼이 fn(true)로 '카드 사용'을 알린다(fn(null)=창 닫힘)
     this.setup(e, o);
     this.active = true; this.last = null;
     this.banner.textContent = o.title;
@@ -250,14 +250,14 @@
     this.root.classList.add('show');
     await this.wait(450);
     var af = this.front(this.atkSide); af.mark = true;
-    var self = this, b = this.btn, a = this.alt;
+    var self = this, b = this.btn;
     var use = await new Promise(function (res) {
-      function done(v) { b.classList.remove('on'); a.classList.remove('on'); self.root.classList.remove('two'); b.onclick = a.onclick = null; document.removeEventListener('keydown', kd, true); res(v); }
+      function done(v) { b.classList.remove('on'); b.onclick = null; document.removeEventListener('keydown', kd, true); if (reg) reg(null); res(v); }
       function kd(ev) { if (ev.target && ev.target.tagName === 'INPUT') return; if (ev.code === 'Space') { ev.preventDefault(); ev.stopPropagation(); done(false); } }
-      b.innerHTML = DIE_ICON; b.title = '주사위 굴리기'; b.setAttribute('aria-label', '주사위 굴리기'); a.innerHTML = '<img src="img/card_reroll.png" alt="">거위발 사용';
-      self.root.classList.add('two'); b.classList.add('on'); a.classList.add('on');
-      b.onclick = function () { done(false); }; a.onclick = function () { done(true); };
+      b.innerHTML = DIE_ICON; b.title = '주사위 굴리기'; b.setAttribute('aria-label', '주사위 굴리기'); b.classList.add('on');
+      b.onclick = function () { done(false); };
       document.addEventListener('keydown', kd, true);
+      if (reg) reg(done);
     });
     af.mark = false; this.preOpen = true;
     return use;

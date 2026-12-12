@@ -817,3 +817,8 @@ grant select, insert on chat to anon;
 - 외주 납품(DICEPUNK_new_tiles_5types) 검수 통과(규격·프레임·소리 길이 이상 없음) 후 img/ sfx/에 추가.
 - 소품 tile_p_{clover,spade,bless,curse,arena}(64×80 ×2프레임), 밟기 효과 fx_tile_*(clover/spade/bless/curse 96×112×6, arena 128×96×6), 효과음 sfx_tile_*.wav.
 - render.js 임시 글리프 제거, PROP/FXS 등록. 저주 소리는 기존 sfx_curse와 겹치므로 `Sfx.play('curse_tile')`로 sfx_tile_curse.wav를 재생.
+
+## v0.53.2 — 거위발·자폭을 묻지 않고 카드로 사용
+- 전투 시작 때 거위발/자폭을 묻던 창과 '거위발 사용' 버튼을 없앰. 전투 화면이 굴리기 전에 열려 있는 동안 해당 카드(#items)가 흰 테두리로 빛나고, 누르면 사용(되감기 방식은 그대로: `decisions`에 true).
+- battle.js `preChoose(e,o,reg)`: reg(fn)로 카드 버튼이 결정을 넘김. main.js `fightWin`/`fightWinReg(cid)`; 자폭(blastAsk)도 같은 창을 사용(다음 fight 이벤트의 전투 화면을 먼저 엶).
+- 쓰지 않으면 주사위 굴리기 버튼(또는 Space)으로 진행.
