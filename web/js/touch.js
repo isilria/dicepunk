@@ -34,6 +34,7 @@
   // 폰·태블릿 가로 화면: 아이템 카드 칸을 보드 오른쪽 아래로 옮기고, 그 밖의 화면에서는 원래 자리(옆 칸)로 되돌린다
   var Q = '(max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape)';
   var mq = window.matchMedia ? window.matchMedia(Q) : null, phs = {};
+  window.isCompact = function () { return !!(mq && mq.matches); };
   function placeItems() {
     var bw = document.getElementById('boardWrap'); if (!bw) return;
     var side = document.getElementById('side'), roll = document.getElementById('btnRoll');
@@ -47,5 +48,6 @@
   }
   document.addEventListener('DOMContentLoaded', placeItems);
   if (document.readyState !== 'loading') placeItems();
-  if (mq) { if (mq.addEventListener) mq.addEventListener('change', placeItems); else if (mq.addListener) mq.addListener(placeItems); }
+  function onMq() { placeItems(); if (window.relayoutPanels) try { window.relayoutPanels(); } catch (e) {} }
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq); }
 })();

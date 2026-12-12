@@ -1294,8 +1294,29 @@
   // ── 메인 메뉴 / 맵 고르기 / 설정 ──
   function olQuit() { if (OL) { try { Net.closeLog(); } catch (e) {} OL = null; } chatStop(); layoutPanels(); $('btnAgain').style.display = ''; showHint(''); }
   // 온라인이면: 기록은 아래 한 줄 패널로, 옆 칸은 채팅으로. 혼자 하기면 기록이 옆 칸에 그대로 있다.
+  function updTabBadge() { var i = $('stBadge'); if (!i) return; var n = CH.unread | 0; i.textContent = n > 9 ? '9+' : n; i.style.display = n > 0 && OL ? '' : 'none'; }
+  function sideTab(t) {
+    var st = $('sideTabs'); if (!st) return; if (t === 'chat' && !OL) t = 'log';
+    st.dataset.t = t;
+    [].forEach.call(st.querySelectorAll('.stabs button'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
+    if (OL) {
+      CH.open = t === 'chat'; $('chat').classList.toggle('open', CH.open); try { Net.chatFast(CH.open); } catch (e) {}
+      if (CH.open) { CH.unread = 0; $('chatBadge').classList.add('hidden'); setTimeout(function () { var l = $('chatLog'); l.scrollTop = l.scrollHeight; }, 60); }
+    }
+    updTabBadge();
+  }
+  [].forEach.call(document.querySelectorAll('#sideTabs .stabs button'), function (b) { b.onclick = function () { sideTab(b.dataset.t); }; });
+  G.relayoutPanels = function () { layoutPanels(); };
   function layoutPanels() {
     var on = !!OL, log = $('log'), chat = $('chat'), side = $('side'), dock = $('dock');
+    if (G.isCompact && G.isCompact()) {                                // 폰·태블릿 가로: 기록·채팅을 옆 칸의 탭 상자 하나에 담는다
+      var body = $('sideTabsBody');
+      if (log.parentNode !== body) body.appendChild(log);
+      if (on) { if (chat.parentNode !== body) body.appendChild(chat); chat.classList.add('docked'); }
+      else { if (chat.parentNode !== document.body) document.body.appendChild(chat); chat.classList.remove('docked'); CH.open = false; chat.classList.remove('open'); }
+      side.classList.remove('chatside'); $('stChat').style.display = on ? '' : 'none';
+      sideTab(on ? ($('sideTabs').dataset.t || 'log') : 'log'); return;
+    }
     if (on) { if (log.parentNode !== dock) dock.appendChild(log); if (chat.parentNode !== side) side.appendChild(chat); chat.classList.add('docked'); CH.open = true; $('chat').classList.add('open'); try { Net.chatFast(true); } catch (e) {} CH.unread = 0; $('chatBadge').classList.add('hidden'); }
     else { if (log.parentNode !== side) side.appendChild(log); if (chat.parentNode !== document.body) document.body.appendChild(chat); chat.classList.remove('docked'); }
     side.classList.toggle('chatside', on);
@@ -1335,7 +1356,7 @@
     while (lg.children.length > 120) lg.removeChild(lg.firstChild);
     lg.scrollTop = lg.scrollHeight;
     if (!mine && !CH.open && CH.live) {                                   // 닫혀 있으면 배지 + 잠깐 풍선
-      CH.unread++; $('chatBadge').textContent = CH.unread > 9 ? '9+' : CH.unread; $('chatBadge').classList.remove('hidden');
+      CH.unread++; $('chatBadge').textContent = CH.unread > 9 ? '9+' : CH.unread; $('chatBadge').classList.remove('hidden'); updTabBadge();
       var tt = $('chatToast'); tt.textContent = (m.name || '') + ': ' + m.text; tt.classList.add('show');
       clearTimeout(CH.toastT); CH.toastT = setTimeout(function () { tt.classList.remove('show'); }, 4200);
       G.Sfx.play('ui_click', 0.35);

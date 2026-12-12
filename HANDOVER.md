@@ -786,3 +786,10 @@ grant select, insert on chat to anon;
 - 압축 배치: 내 말 슬롯의 "N칸" 글자 숨김. 미니맵(`#miniBox`)을 `touch.js`가 옆 칸의 굴리기 버튼 위로 옮겨 옆 칸 너비에 맞춤(4:3). 조건이 풀리면 원래 자리 복귀.
 - 카드 사용·길게 누르기 카드 연출(`.fxcards`) 확대: 태블릿 1.5배, 가로 폰 1.15배.
 - sw.js VER 'dp-v0.52.5'.
+
+## v0.52.6 — 옆 칸 기록/채팅 탭 (폰·태블릿 압축 배치)
+- 아이템 카드 부채꼴을 보드 오른쪽 끝(right:6px)으로.
+- index.html `#sideTabs`(탭 줄 `기록 | 채팅` + `#sideTabsBody`): 압축 배치에서만 보이고(그 밖엔 `display:none`), 플레이어 패널과 미니맵 사이에 놓임. `main.js layoutPanels()`가 압축 배치일 때 `#log`(와 온라인이면 `#chat`, docked)를 `#sideTabsBody`에 담음. 탭 전환 `sideTab(t)`: 채팅 탭을 볼 때만 `CH.open=true`(`Net.chatFast`), 다른 탭이면 새 메시지가 탭의 빨간 배지(`#stBadge`)로 표시. 채팅 탭은 온라인일 때만 나타남.
+- `touch.js`: `window.isCompact()`, 조건이 바뀌면(`matchMedia change`) `placeItems()` + `relayoutPanels()` 호출.
+- 온라인 채팅 탭은 실제 멀티로는 아직 시험하지 못함(혼자하기 + 데스크톱 배치만 확인).
+- sw.js VER 'dp-v0.52.6'.
