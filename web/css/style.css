@@ -966,10 +966,10 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
 }
 /* 가로 폰: 출격 준비를 왼쪽(설정·자리)과 오른쪽(영웅 목록)으로 나눈다 */
 @media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
-  #select .sheet.wide { width: 100%; height: 100%; display: grid; grid-template-columns: 330px minmax(0, 1fr); grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto; column-gap: 12px; align-content: start; padding: 8px 12px; }
-  #select .sheet > * { grid-column: 1; min-width: 0; }
-  #select .sheet > .filters { grid-column: 2; grid-row: 1 / 2; align-self: start; }
-  #select .sheet > .cards { grid-column: 2; grid-row: 2 / 8; max-height: none; min-height: 0; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  #select .sheet.wide { width: min(1180px, 97%); margin: 0 auto; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto; column-gap: 14px; align-content: start; padding: 8px 14px 8px 30px; }
+  #select .sheet > * { grid-column: 2; min-width: 0; }
+  #select .sheet > .filters { grid-column: 1; grid-row: 1 / 2; align-self: start; }
+  #select .sheet > .cards { grid-column: 1; grid-row: 2 / 8; max-height: none; min-height: 0; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   #select .sheet > .rec { display: none; }
   #select .slots { display: grid; grid-template-columns: 1fr; gap: 4px; }
   #select .slot { min-height: 38px; }
@@ -1039,3 +1039,30 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
 #rotateHint span { display: block; font-size: 22px; font-weight: 700; }
 #rotateHint em { display: block; font-style: normal; font-size: 15px; margin-top: 8px; opacity: .9; }
 @media (orientation: portrait) and (max-width: 700px) { #rotateHint { display: flex !important; } }
+
+/* v0.52.2 폰·태블릿 게임 화면: 아이템 카드는 보드 오른쪽 아래(미니맵 위)로, 옆 칸은 상태+굴리기만 */
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
+  #boardWrap > #items { position: absolute; right: 6px; bottom: 100px; z-index: 11; width: auto; padding: 4px 6px 5px; border-radius: 14px; background: rgba(10,14,28,.82); border: 1px solid #2c3558; }
+  #boardWrap > #items .ttl { font-size: 11px; margin: 0 0 3px 2px; opacity: 1; }
+  #boardWrap > #items .arow { gap: 4px; }
+  #boardWrap > #items .abtn { flex: 0 0 62px; width: 62px; }
+  #boardWrap > #items .abtn.card { min-height: 66px; padding: 3px 2px 4px; }
+  #boardWrap > #items .abtn.card img { width: 34px; height: 34px; }
+  #boardWrap > #items .abtn.card b { font-size: 11px; }
+  #boardWrap > #items .abtn.empty { min-height: 66px; }
+  #side { width: 210px; }
+  main { grid-template-columns: minmax(0, 1fr) 210px; }
+  header { right: 218px; }
+  #side .chips { gap: 3px; }
+  #side .chip { font-size: 12px; padding: 1px 7px; white-space: normal; line-height: 1.25; }
+  #side .panel { padding: 6px 9px; }
+  .rollbtn { min-height: 84px; }
+  .rollbtn span { font-size: 17px; }
+  #boardLog .bl:not(:nth-last-child(-n+2)) { display: none; }
+}
+
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
+  #side { justify-content: flex-start; }
+  #pgrid { align-content: start; grid-auto-rows: min-content; }
+  #side .panel { height: auto; }
+}

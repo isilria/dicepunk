@@ -27,4 +27,17 @@
   }
   document.addEventListener('touchend', end, { passive: false, capture: true });
   document.addEventListener('touchcancel', end, { passive: false, capture: true });
+
+  // 폰·태블릿 가로 화면: 아이템 카드 칸을 보드 오른쪽 아래로 옮기고, 그 밖의 화면에서는 원래 자리(옆 칸)로 되돌린다
+  var Q = '(max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape)';
+  var mq = window.matchMedia ? window.matchMedia(Q) : null, ph = null;
+  function placeItems() {
+    var it = document.getElementById('items'), bw = document.getElementById('boardWrap'); if (!it || !bw) return;
+    if (!ph) { ph = document.createComment('items'); it.parentNode.insertBefore(ph, it); }
+    if (mq && mq.matches) { if (it.parentNode !== bw) bw.appendChild(it); }
+    else if (ph.parentNode && it.parentNode !== ph.parentNode) ph.parentNode.insertBefore(it, ph.nextSibling);
+  }
+  document.addEventListener('DOMContentLoaded', placeItems);
+  if (document.readyState !== 'loading') placeItems();
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', placeItems); else if (mq.addListener) mq.addListener(placeItems); }
 })();
