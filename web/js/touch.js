@@ -30,12 +30,15 @@
 
   // 폰·태블릿 가로 화면: 아이템 카드 칸을 보드 오른쪽 아래로 옮기고, 그 밖의 화면에서는 원래 자리(옆 칸)로 되돌린다
   var Q = '(max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape)';
-  var mq = window.matchMedia ? window.matchMedia(Q) : null, ph = null;
+  var mq = window.matchMedia ? window.matchMedia(Q) : null, phs = {};
   function placeItems() {
-    var it = document.getElementById('items'), bw = document.getElementById('boardWrap'); if (!it || !bw) return;
-    if (!ph) { ph = document.createComment('items'); it.parentNode.insertBefore(ph, it); }
-    if (mq && mq.matches) { if (it.parentNode !== bw) bw.appendChild(it); }
-    else if (ph.parentNode && it.parentNode !== ph.parentNode) ph.parentNode.insertBefore(it, ph.nextSibling);
+    var bw = document.getElementById('boardWrap'); if (!bw) return;
+    ['items', 'btnRoll'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      if (!phs[id]) { phs[id] = document.createComment(id); el.parentNode.insertBefore(phs[id], el); }
+      if (mq && mq.matches) { if (el.parentNode !== bw) bw.appendChild(el); }
+      else if (phs[id].parentNode && el.parentNode !== phs[id].parentNode) phs[id].parentNode.insertBefore(el, phs[id].nextSibling);
+    });
   }
   document.addEventListener('DOMContentLoaded', placeItems);
   if (document.readyState !== 'loading') placeItems();

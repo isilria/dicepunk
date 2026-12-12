@@ -769,3 +769,9 @@ grant select, insert on chat to anon;
 - 출격 준비(가로 압축 배치): 영웅 목록·필터를 **왼쪽**, 설정·자리·시작 버튼을 **오른쪽**으로 교체. 판 폭은 최대 1180px로 가운데 정렬 + 왼쪽 여백 30px(왼쪽 끝에 붙지 않게).
 - 게임 화면(가로 압축 배치): `#items`(내 아이템 카드)를 JS(`touch.js placeItems`)가 `#boardWrap` 안(미니맵 위 오른쪽 아래)으로 옮김. 압축 배치가 아니게 되면(`matchMedia` change) 원래 옆 칸 자리로 복귀. 옆 칸은 210px, 상태 칩은 줄바꿈, 굴리기 버튼 크게, 보드 위 기록은 최근 2줄만.
 - sw.js VER 'dp-v0.52.2'.
+
+## v0.52.3 — 굴리기 버튼·말 초상·아이템 카드 부채꼴 (폰·태블릿 압축 배치)
+- `#btnRoll`도 `touch.js placeItems`가 `#boardWrap`으로 옮김(보드 오른쪽 아래, 미니맵 위로 띄움). 전투 화면이 떠 있을 땐 숨김(`#battle.show ~ #btnRoll`).
+- 아이템 카드(`#items`): 판 배경 없이 카드 모양(`ui_item_card_frame.png`)만, 오른쪽부터 채워 왼쪽으로 -35° 기울여 겹쳐 세움. 사용 가능(`.ready`)하면 흰 테두리 글로우, 누르면 사용, 길게 누르면 설명(touch.js 길게 누르기 → showCardTip). 크레딧 수는 부채꼴 오른쪽 위 작은 칩.
+- 내 말 초상 줄 `#dock #pieces { zoom: 1.3 }`.
+- sw.js VER 'dp-v0.52.3'.
