@@ -1116,3 +1116,16 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
   #dock #pieces { zoom: 1.15; }
   #boardLog { bottom: 120px; }
 }
+
+/* v0.52.5 */
+@media (max-height: 560px) and (orientation: landscape), (pointer: coarse) and (max-height: 760px) and (orientation: landscape) {
+  #dock .pcard small { display: none; }
+  #dock .pcard { padding: 6px 4px 6px; }
+  #side > #miniBox { position: static; transform: none; width: 100%; margin-top: auto; align-items: stretch; pointer-events: auto; }
+  #side > #miniBox #mini { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  #side > #miniBox ~ #btnRoll { margin-top: 0; }
+  .fxcards { transform: scale(1.5); }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .fxcards { transform: scale(1.15); }
+}

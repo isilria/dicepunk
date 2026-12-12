@@ -36,10 +36,12 @@
   var mq = window.matchMedia ? window.matchMedia(Q) : null, phs = {};
   function placeItems() {
     var bw = document.getElementById('boardWrap'); if (!bw) return;
-    ['items'].forEach(function (id) {
+    var side = document.getElementById('side'), roll = document.getElementById('btnRoll');
+    ['items', 'miniBox'].forEach(function (id) {
       var el = document.getElementById(id); if (!el) return;
       if (!phs[id]) { phs[id] = document.createComment(id); el.parentNode.insertBefore(phs[id], el); }
-      if (mq && mq.matches) { if (el.parentNode !== bw) bw.appendChild(el); }
+      var to = id === 'items' ? bw : side;                                  // 아이템 카드: 보드 구석 / 미니맵: 옆 칸(굴리기 버튼 위)
+      if (mq && mq.matches) { if (el.parentNode !== to) { if (id === 'miniBox' && roll && roll.parentNode === side) side.insertBefore(el, roll); else to.appendChild(el); } }
       else if (phs[id].parentNode && el.parentNode !== phs[id].parentNode) phs[id].parentNode.insertBefore(el, phs[id].nextSibling);
     });
   }
