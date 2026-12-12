@@ -742,3 +742,9 @@ grant select, insert on chat to anon;
 ## v0.51.2 — 프라하 보스 교체
 - `img/boss_prague_battle.png`를 시계태엽 골렘(돌+황동 톱니, 청록 균열) 시트로 교체(3840x320, 프레임 256x320). 이전 파일은 audio 백업 옆 `img_backup_boss/boss_prague_battle_old2.png`.
 - 보스 이름 '황금 수문장' → '태엽골이'(가칭, `data.js` prague mobs.S).
+
+## v0.51.3 — PWA(폰 홈 화면 설치) 준비
+- `web/manifest.webmanifest`(전체화면·가로 고정·아이콘), `web/pwa/icon-*.png`(192/512/180/maskable), `web/sw.js`(서비스워커), index.html에 메타태그와 등록 스크립트.
+- 서비스워커: 코드(html/js/css)는 네트워크 우선·실패 시 저장본, 그림·글꼴은 저장본 우선(처음 쓸 때 저장), 소리(Range 요청)와 다른 도메인(Supabase)은 건드리지 않음. 업데이트하면 `sw.js`의 `VER`을 올릴 것(옛 저장본 삭제).
+- 윈도우 셸(WebView2)·localhost·file://에서는 서비스워커를 등록하지 않는다.
+- 폰에서 쓰려면 GitHub Pages 등 https 호스팅 필요(저장소 isilria/dicepunk, Pages는 아직 꺼 둠). 폰 가로 화면 레이아웃·터치 조작은 다음 단계.
