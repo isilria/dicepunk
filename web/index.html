@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다이스펑크 (프로토)</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>다이스펑크</h1>
+    <div id="attrbar">맵 속성: 없음</div>
+    <div class="tools">
+      <button class="pill ghost" id="btnCam">시점 따라가기: 켬</button>
+      <button class="pill ghost" id="btnSpeed">속도 ×1</button>
+      <button class="pill ghost" id="btnReset">처음으로</button>
+    </div>
+  </header>
+  <main>
+    <div id="leftCol">
+    <section id="boardWrap">
+      <canvas id="board"></canvas>
+      <div id="miniBox"><canvas id="mini" width="192" height="144"></canvas><div id="miniHint">방향키·드래그로 이동 / C 체스맨 따라가기</div></div>
+      <div id="battle">
+        <canvas></canvas>
+        <div class="bbanner"></div>
+        <div class="bresult"></div>
+        <button class="bbtn">주사위 굴리기!</button>
+      </div>
+      <div id="diceLayer"></div>
+      <div id="turnTag" class="turntag"></div>
+      <div id="gonePrompt"><span class="gtxt"></span><button class="pill">AI가 대신하기</button></div>
+      <div id="boardLog"></div>
+      <div id="balloon" class="balloon"></div>
+      <div id="fxCards" class="fxcards"></div>
+      <div id="cardPop" class="cardpop" style="display:none!important"><div class="cp-fxin"></div><div class="cp-card"><img class="cp-art" alt=""><img class="cp-frame" src="img/ui_item_card_frame.png" alt=""><div class="cp-name"></div><div class="cp-desc"></div></div></div>
+      <div id="coordPick" class="coordpick"><div class="cq">어디로 이동할까요?</div><div class="cgrid" id="coordGrid"></div><button class="pill" id="coordCancel">취소</button></div>
+      <div id="forkHint" class="forkhint"></div>
+      <div id="gangPop" class="gangpop"><div class="gp-box"><div class="gp-title"></div><div class="gp-body"><div class="gcard"></div><div class="gp-right"></div></div></div></div>
+      <div id="askBox" class="askbox"><div class="aq"></div><div class="as"></div><div class="ab2"><button class="pill" id="askYes">예</button><button class="pill ghost" id="askNo">아니오</button></div></div>
+    </section>
+    <div id="dock">
+      <div id="pieces"></div>
+      <div id="abils"><div class="ttl">특수능력</div><div class="arow" id="abRow"></div></div>
+    </div>
+    </div>
+    <aside id="side">
+      <div id="pgrid">
+      <div class="panel me" id="pP"></div>
+      <div class="panel foe" id="pA"></div>
+      <div class="panel foe foe2" id="pC" style="display:none"></div>
+      <div class="panel foe foe3" id="pD" style="display:none"></div>
+      </div>
+      <div id="items"><div class="ttl">내 아이템 카드</div><div class="arow" id="cdRow"></div></div>
+      <div id="actions"><div class="arow" id="stRow"></div><div class="arow" id="spRow"></div></div>
+      <button class="rollbtn" id="btnRoll" aria-label="주사위 굴리기"><div class="scene"><div class="cube" id="cube"></div></div><span>주사위 굴리기<small>고른 체스맨으로 · Space</small></span></button>
+      <div id="log" class="scroll"></div>
+    </aside>
+  </main>
+
+
+  <div id="menu" class="overlay">
+    <div class="mbg"></div><div class="pl far"></div><div class="pl mid"></div><div class="pl near"></div><div class="mshade"></div>
+    <div class="mshade2"></div><div class="mhero"></div><div class="logo"><img src="img/title_logo.png" alt="DICEPUNK 다이스펑크"></div>
+    <nav class="mnav">
+      <button class="mbtn" id="mnSolo"><span>혼자 놀기</span><em>▶</em></button>
+      <button class="mbtn" id="mnMulti"><span>같이 놀기</span><em>▶</em></button>
+      <button class="mbtn" id="mnSet"><span>설정</span><em>⚙</em></button>
+    </nav>
+    <div class="setpop" id="setPop">
+      <h3>설정</h3>
+      <label>배경음 <b id="setBgmV">50</b></label><input type="range" min="0" max="100" step="1" id="setBgm">
+      <label>효과음 <b id="setSfxV">70</b></label><input type="range" min="0" max="100" step="1" id="setSfx">
+      <button class="pill ghost" id="setClose">닫기</button>
+    </div>
+    <div class="mfoot"><span id="menuRec"></span><span>v0.51.2</span></div>
+  </div>
+
+  <div id="olHome" class="overlay hidden" style="z-index:26">
+    <div class="sheet" style="width:min(560px,100%)">
+      <h2>같이 놀기 · 온라인</h2>
+      <p>친구와 각자 컴퓨터에서 함께 해요. 한 명이 방을 만들고, 나머지는 방 코드를 입력해서 들어옵니다.</p>
+      <div class="budget"><span class="bl">내 이름</span><input id="olName" class="nameinp" type="text" maxlength="8" placeholder="이름" autocomplete="off"></div>
+      <div class="row"><button class="big" id="olCreate">방 만들기</button></div>
+      <div class="budget" style="margin-top:16px"><span class="bl">방 코드</span><input id="olCode" class="nameinp" type="text" maxlength="5" placeholder="ABCDE" autocomplete="off" style="width:110px;text-transform:uppercase;letter-spacing:3px;text-align:center"><button class="pill" id="olJoin">들어가기</button></div>
+      <div class="row"><button class="pill" id="olResume" style="display:none">이어하기</button></div>
+      <p id="olMsg" style="min-height:22px;color:#fff"></p>
+      <div class="row"><button class="pill ghost" id="olBack" style="padding:10px 18px">메인 메뉴</button></div>
+    </div>
+  </div>
+
+  <div id="lobby" class="overlay hidden" style="z-index:26">
+    <div class="sheet" style="width:min(640px,100%)">
+      <h2>방 코드 <span id="lbCode" style="letter-spacing:6px;color:#fff"></span></h2>
+      <p>친구에게 이 코드를 알려 주세요. 모두 영웅을 고르면 방장이 시작해요.</p>
+      <div id="lbSeats" class="lbseats"></div>
+      <div id="lbHostBox" class="lbhost">
+        <div class="lbnote" id="lbHostNote">방장 설정</div>
+        <div class="budget"><span class="bl">맵</span><span id="lbMap"></span></div>
+        <div class="budget"><span class="bl">AI</span><span id="lbAi"></span><span class="bl" style="margin-left:14px">예산</span><span id="lbBud"></span></div>
+      </div>
+      <p id="lbMsg" style="min-height:22px;color:#fff"></p>
+      <div class="row"><button class="pill ghost" id="lbLeave" style="padding:10px 18px">방 나가기</button><button class="pill" id="lbPick" style="padding:10px 18px">영웅 고르기</button><button class="big" id="lbStart">게임 시작!</button></div>
+    </div>
+  </div>
+
+  <div id="mapsel" class="overlay hidden">
+    <div class="sheet wide">
+      <h2>맵 고르기</h2>
+      <p>도시마다 풍경과 몹, 고유 칸이 달라요. 한울은 처음 하기 좋은 맵이에요.</p>
+      <div class="mcards" id="mapCards"></div>
+      <div class="row"><button class="pill ghost" id="mapBack" style="padding:10px 18px">메인 메뉴</button></div>
+    </div>
+  </div>
+
+  <div id="select" class="overlay">
+    <div class="sheet wide">
+      <h2 id="selTitle">출격 준비 · 한울</h2>
+      <p>영웅 3명을 골라 공격 → 지원 → 방어 순서로 세우세요. 영웅마다 포인트가 있고, 고른 3명의 합이 예산 안이어야 해요. 비싼 영웅(9점 이상)은 최대 2명까지예요. 카드 위에 마우스를 올리면 설명이 나와요.</p>
+      <div class="budget" id="matchopts"><span class="bl">유저명</span><input id="userName" class="nameinp" type="text" maxlength="8" placeholder="내 이름" autocomplete="off"><span class="bl" style="margin-left:14px">사람</span><span id="humChips"></span><span class="bl" style="margin-left:14px">AI</span><span id="foeChips"></span></div>
+      <div class="budget" id="budget"></div>
+      <div class="slots" id="slots"></div>
+      <div class="filters" id="filters"></div>
+      <div class="cards scroll" id="cards"></div>
+      <div class="rec" id="rec"></div>
+      <div class="row">
+        <button class="pill ghost" id="selBack" style="padding:10px 18px">맵 다시 고르기</button>
+        <button class="pill ghost" id="btnRandom" style="padding:10px 18px">무작위 편성</button>
+        <button class="big" id="btnStart" disabled>게임 시작!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hotCover" class="overlay hidden" style="z-index:60;background:radial-gradient(ellipse at center,#141a30 0%,#080a14 85%)">
+    <div class="sheet" style="text-align:center;min-width:360px">
+      <div id="hcSub" style="color:#fff;opacity:.85;font-size:15px;margin-bottom:6px">다음 차례</div>
+      <h2 id="hcName" style="font-size:44px;margin:4px 0 12px"></h2>
+      <p style="color:#fff;margin:0 0 18px;line-height:1.5">지금은 화면을 가리고 있어요.<br>다음 사람이 모니터 앞에 앉으면 눌러 주세요.</p>
+      <button class="big" id="hcBtn" style="border-width:3px"></button>
+    </div>
+  </div>
+  <div id="chat" class="hidden">
+    <div id="chatToast"></div>
+    <div id="chatPanel">
+      <div class="chead"><b>채팅</b><button id="chatClose" aria-label="닫기">×</button></div>
+      <div id="chatLog" class="scroll"></div>
+      <div class="cemo"><button>👍</button><button>😂</button><button>😱</button><button>🎲</button><button>🔥</button></div>
+      <div class="cin"><input id="chatInp" type="text" maxlength="120" placeholder="메시지 입력 후 Enter" autocomplete="off"><button id="chatSend">보내기</button></div>
+    </div>
+    <button id="chatBtn" aria-label="채팅 열기">💬<i id="chatBadge" class="hidden">0</i></button>
+  </div>
+  <div id="result" class="overlay hidden">
+    <div class="sheet" style="text-align:center">
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <div class="row"><button class="pill ghost" id="btnMenu" style="padding:12px 20px">메인 메뉴</button><button class="big" id="btnAgain">다시 하기</button></div>
+    </div>
+  </div>
+</div>
+<script src="js/mapdefs.js"></script>
+<script src="js/data.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/mapgeo.js"></script>
+<script src="js/dio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/menubg.js"></script>
+<script src="js/netcfg.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

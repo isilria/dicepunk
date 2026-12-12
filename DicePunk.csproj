@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>DicePunk</AssemblyName>
+    <RootNamespace>DicePunk</RootNamespace>
+    <Version>0.40.0</Version>
+    <ApplicationIcon>DicePunk.ico</ApplicationIcon>
+    <FileVersion>0.2.0.0</FileVersion>
+    <AssemblyTitle>다이스펑크 (DICEPUNK)</AssemblyTitle>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="DicePunk.ico" LogicalName="DicePunk.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- WebView2 버전이 안 맞으면 SourceBuilder/NuGet에서 쓰는 버전으로 바꿔도 된다 -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- web 폴더의 모든 파일(html/js/css/폰트)을 exe 안에 내장한다. exe 하나만 배포하면 된다. -->
+    <EmbeddedResource Include="web\**\*" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
