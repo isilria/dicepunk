@@ -11,7 +11,7 @@
     HP_RESPAWN: 8,         // HP가 0이 되면 시작점으로 귀환해서 이 값으로 회복
     ROUT_DIFF: 7,          // 원작: 판정 차이가 이 값 이상이면 진 쪽은 시작점으로 귀환
     PUSH_CAP: 6,           // 전투 패배 시 최대 밀려나는 칸 수
-    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, TRAP_TURNS: 3, PASS_FIGHT: true, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: true, TIME_ATTR: true, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
+    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, DOUBLE_BONUS: 2, TRAP_TURNS: 3, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: true, TIME_ATTR: true, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
     DRUM_BUFF: 2,
     NET_ATK_SUP: 3,        // 넷러너가 지원일 때 공격 보조에 더해지는 값
     DECK_SUP: 0,           // 덱커가 지원일 때 공격·방어 보조 양쪽에 더해지는 값
@@ -284,7 +284,7 @@
       }
     });
     MAP[GOAL].nx = GOAL;
-    placeGangs(id); placeSpecials(id);
+    placeGangs(id); placeSpecials(id); placeBonus(id);
   }
   // 거점 칸 4개(갱단 종류별 1개)를 본선의 빈 칸('base')에 놓는다. 도시마다 순서를 돌려 놓아 판마다 다른 맛이 나게 한다.
   var CITY_ORDER = ['seoul', 'singapore', 'tokyo', 'newyork', 'prague'];
@@ -331,13 +331,29 @@
     else if (id === 'singapore') { pick(g(0.31)); pick(g(0.55)); }
     else if (id === 'newyork') { [0.33, 0.41, 0.49, 0.57].forEach(function (f) { pick(g(f)); }); }
   }
+  // ── 원작 타일: 클로버(다음 이동이 높게)/스페이드(낮게)/신의 축복(카드 가득)/신의 저주(카드 전부 잃음)/아레나(지나가도 싸움) ──
+  // 본선의 빈 칸('base')에 도시마다 위치를 조금씩 달리해 놓는다.
+  var BONUS_PLAN = [['clover', 0.16], ['arena', 0.27], ['spade', 0.36], ['bless', 0.45], ['clover', 0.56], ['arena', 0.64], ['curse', 0.73], ['spade', 0.83]];
+  function placeBonus(id) {
+    var rot = Math.max(0, CITY_ORDER.indexOf(id)), used = {};
+    BONUS_PLAN.forEach(function (pl, k) {
+      var want = Math.round(GOAL * (pl[1] + ((rot * 3 + k) % 5 - 2) * 0.008)), best = -1, bd = 1e9;
+      for (var q = 3; q < GOAL - 2; q++) {
+        var t = MAP[q];
+        if (t.type !== 'base' || t.blk >= 0 || used[q] || used[q - 1] || used[q + 1]) continue;
+        var nb = [MAP[q - 1], MAP[q + 1]]; if (nb.some(function (n) { return n.type === 'fork' || n.blk >= 0 || n.type === 'gang' || n.type === 'special'; })) continue;
+        var dd = Math.abs(q - want); if (dd < bd) { bd = dd; best = q; }
+      }
+      if (best >= 0) { MAP[best].type = pl[0]; used[best] = true; }
+    });
+  }
   buildMap('seoul');
   function useMap(id) { buildMap(id); G.DATA.GOAL = GOAL; G.DATA.FORKS = FORKS; G.DATA.MAPID = id; }
 
   // 타일 표시 이름(화면용)
   var TILE_LABEL = {
     start: '시작', goal: '골', base: '노멀', supply: '아이템 칸', flag: '', mob: '', boss: '보스',
-    drum: '전투강화', parcel: '슬라이드', ambush: '매복', cliff: 'ICE', warp: '지름', event: '랜덤', treasure: '보급상자', exit: '출구', fork: '갈림길', special: '도시 특수칸', gang: '갱단 거점'
+    drum: '전투강화', parcel: '슬라이드', ambush: '매복', cliff: 'ICE', warp: '지름', event: '랜덤', treasure: '보급상자', exit: '출구', fork: '갈림길', special: '도시 특수칸', gang: '갱단 거점', clover: '클로버', spade: '스페이드', bless: '신의 축복', curse: '신의 저주', arena: '아레나'
   };
 
 

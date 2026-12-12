@@ -9,7 +9,8 @@
 
   var FILL = {
     base: '#e8dcc0', start: '#c9c3b2', goal: '#e0b030', supply: '#cfe6b8', mob: '#f0c4b8', boss: '#e89a8a',
-    drum: '#f3dc94', parcel: '#f3dc94', event: '#f3dc94', warp: '#f7c98b', ambush: '#c98a7c', cliff: '#c98a7c', flag: '#e8dcc0'
+    drum: '#f3dc94', parcel: '#f3dc94', event: '#f3dc94', warp: '#f7c98b', ambush: '#c98a7c', cliff: '#c98a7c', flag: '#e8dcc0',
+    clover: '#cfe6b8', bless: '#cfe6b8', spade: '#c98a7c', curse: '#c98a7c', arena: '#e89a8a'
   };
   var LABEL = {};   // 글자 라벨은 쓰지 않는다(소품 그림으로 대신)
 
@@ -177,7 +178,7 @@
 
   // ── 육각 타일(2.5D 블록) ──
   // 판 시트(tile_hex_base): 0 기본 / 1 이로움 / 2 위험 / 3 이동·특수 / 4 시작·골 / 5 비밀구역. 64x60 (윗면 64x48 + 두께 12), 화면에 그대로(원본은 32x30의 2배 해상도).
-  var HEXV = { base: 0, flag: 0, supply: 1, mob: 2, boss: 2, ambush: 2, cliff: 2, drum: 3, parcel: 3, event: 3, warp: 3, start: 4, goal: 4, treasure: 5, exit: 5, fork: 6, special: 3 };
+  var HEXV = { base: 0, flag: 0, supply: 1, mob: 2, boss: 2, ambush: 2, cliff: 2, drum: 3, parcel: 3, event: 3, warp: 3, start: 4, goal: 4, treasure: 5, exit: 5, fork: 6, special: 3, clover: 1, bless: 1, spade: 2, curse: 2, arena: 2 };
   // 칸 위 소품(tile_p_<이름>.png, 32x40 · 보스만 40x48): [파일, 프레임 폭, 높이]
   var PROP = { start: ['tile_p_start', 64, 80], goal: ['tile_p_goal', 64, 80], supply: ['tile_p_supply', 64, 80], drum: ['tile_p_drum', 64, 80],
     parcel: ['tile_p_parcel', 64, 80], ambush: ['tile_p_ambush', 64, 80], cliff: ['tile_p_cliff', 64, 80], warp: ['tile_p_warp', 64, 80],
@@ -287,6 +288,13 @@
     if (type === 'special') { key = 'special'; PROP.special = ['tile_p_' + D.MAPID + '_special', 64, 80]; }
     if (type === 'special') this.drawSpecialBase(ctx, tile, p, now);
     if (type === 'goal') fi = 0;
+    var GL = { clover: ['♣', '#6fe08a'], spade: ['♠', '#d8d8f0'], bless: ['✦', '#ffe27a'], curse: ['☠', '#c78bff'], arena: ['⚔', '#ff9a7a'] }[type];
+    if (GL) {   // 원작 타일은 글리프로 표시(전용 그림은 추후 교체)
+      var gy = p.y - 6 + Math.sin(now / 380 + tile.i) * 2;
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 34px sans-serif';
+      ctx.lineWidth = 5; ctx.strokeStyle = '#1d150d'; ctx.strokeText(GL[0], p.x, gy);
+      ctx.fillStyle = GL[1]; ctx.fillText(GL[0], p.x, gy); ctx.restore();
+    }
     if (key && PROP[key]) {
       var pr = PROP[key], im = A.get(pr[0]);
       if (im) {

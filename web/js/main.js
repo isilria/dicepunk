@@ -548,7 +548,7 @@
         if (who === 1) { /* 상대가 고른 말 */ }
         view.stacks[who].forEach(function (x) { if (x.id !== e.sid && x.skip > 0) x.skip = 0; });
         await rollAnim(who, e.dice);
-        var s = e.dice.join(' + ') + (e.bonus ? (e.bonus > 0 ? ' + ' : ' - ') + Math.abs(e.bonus) : '') + (e.charm ? ' + 부적 ' + e.charm : '') + (e.adv ? ' (2회 중 높은 쪽)' : '') + (e.kind === 2 ? ' [4면×2]' : '') + (e.gang ? ' - 용역깡패 ' + e.gang : '');
+        var s = e.dice.join(' + ') + (e.bonus ? (e.bonus > 0 ? ' + ' : ' - ') + Math.abs(e.bonus) : '') + (e.charm ? ' + 부적 ' + e.charm : '') + (e.adv ? ' (2회 중 높은 쪽)' : '') + (e.kind === 2 ? ' [4면×2]' : '') + (e.dbl ? ' + 같은 눈! ' + e.dbl : '') + (e.gang ? ' - 용역깡패 ' + e.gang : '');
         if (e.veh && view.vehAct[who] > 0) view.vehAct[who]--;
         if (e.veh) s += ' (탈 것 주사위 포함)';
         addLog(WHO[who] + ' 이동 ' + e.total + '칸 (' + s + ')', CLS[who]);
@@ -676,6 +676,26 @@
         await balloon('<div class="bt">' + tx[0] + '</div><div class="sub">' + tx[1] + '</div>', 1000);
         break;
       }
+      case 'tileBias':
+        G.Sfx.play('event');
+        addLog(WHO[who] + (e.bias === 'hi' ? ' 클로버! 다음 이동 주사위가 높게 나옵니다' : ' 스페이드… 다음 이동 주사위가 낮게 나옵니다'), CLS[who]);
+        await balloon('<div class="bt">' + (e.bias === 'hi' ? '♣ 클로버!' : '♠ 스페이드…') + '</div><div class="sub">다음 이동 주사위 ' + (e.bias === 'hi' ? '높은 눈만' : '낮은 눈만') + '</div>', 1000);
+        break;
+      case 'bless':
+        G.Sfx.play('event');
+        addLog(WHO[who] + ' 신의 축복! 아이템 카드를 가득 채움', CLS[who]);
+        await balloon('<div class="bt">✦ 신의 축복!</div><div class="sub">아이템 카드를 가득 채웁니다</div>', 1000);
+        break;
+      case 'curse':
+        G.Sfx.play('ambush');
+        addLog(WHO[who] + ' 신의 저주… 아이템 카드 ' + e.lost + '장 잃음', CLS[who]);
+        await balloon('<div class="bt">☠ 신의 저주…</div><div class="sub">아이템 카드를 모두 잃습니다</div>', 1000);
+        break;
+      case 'arena':
+        G.Sfx.play('ambush');
+        addLog(WHO[who] + ' 아레나! 지나가는 말도 싸워야 합니다', CLS[who]);
+        await balloon('<div class="bt">⚔ 아레나!</div><div class="sub">이 칸을 지나는 말은 멈춰서 싸웁니다</div>', 900);
+        break;
       case 'split': {
         var ps = vst(who, e.sid); ps.heroes = e.heroes.slice();
         view.stacks[who].push({ id: e.newSid, heroes: [e.hero], pos: e.pos, skip: ps.skip });

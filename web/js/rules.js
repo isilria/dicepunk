@@ -75,9 +75,14 @@
     var first = H(st.heroes[0]).stats.move, same = st.heroes.every(function (id) { return H(id).stats.move === first; });
     return same ? first : 1;
   }
-  function rollMove(rng, kind) {
-    if (kind === 2) return [1 + Math.floor(rng() * 4), 1 + Math.floor(rng() * 4)];
-    return roll(rng, 1);
+  // bias: 'hi'면 주사위의 높은 절반(6면체 4~6, 4면체 3~4), 'lo'면 낮은 절반(6면체 1~3, 4면체 1~2)만 나온다(클로버/스페이드 칸). 난수 소비 횟수는 같다.
+  function dieB(rng, faces, bias) {
+    var x = rng(); if (!bias) return 1 + Math.floor(x * faces);
+    var h = faces / 2, v = 1 + Math.floor(x * h); return bias === 'hi' ? v + h : v;
+  }
+  function rollMove(rng, kind, bias) {
+    if (kind === 2) return [dieB(rng, 4, bias), dieB(rng, 4, bias)];
+    return [dieB(rng, 6, bias)];
   }
   function moveBonus(S, st) {
     var b = 0;
@@ -116,7 +121,7 @@
 
   function durN(p, k) { var d = p.dur && p.dur[k]; return d && d.t > 0 ? d.n : 0; }
   function durOn(p, k) { var d = p.dur && p.dur[k]; return !!(d && d.t > 0); }
-  function newFx() { return { moveBonus: 0, moveAdv: false, atkDie: 0, nextBonus: 0, adv: false, fightPlus: 0, foeMinus: 0, guard: 0, defDie: 0, tele: 0, trap: 0, twin: 0, jet: 0, swap: false }; }
+  function newFx() { return { bias: 0, moveBonus: 0, moveAdv: false, atkDie: 0, nextBonus: 0, adv: false, fightPlus: 0, foeMinus: 0, guard: 0, defDie: 0, tele: 0, trap: 0, twin: 0, jet: 0, swap: false }; }
   function newPlayer(name, party, ai) {
     var cd = {}; ['atk', 'def', 'int'].forEach(function (r) { cd[party[r]] = 0; });
     // 처음에는 한 말로 출발한다 (순서: 공격 → 지력 → 방어)
@@ -463,7 +468,7 @@
         if (!fightMob(S, who, st, mob, ev)) return;
         if (i < steps - 1 && !(C.PASS_CONT || durOn(S.players[who], 'charge'))) { land(S, who, st, ev, depth); return; }     // 몹을 이겨도 그 자리에서 이동 끝(돌격 중이면 계속)
       }
-      if (i < steps - 1 && st.pos > 0 && C.PASS_FIGHT) {                  // 지나가다 상대 말을 만나면 그 자리에서 멈추고 전투
+      if (i < steps - 1 && st.pos > 0 && (C.PASS_FIGHT || D.MAP[st.pos].type === 'arena')) {      // 아레나 칸은 지나가던 말도 멈춰 세워 싸우게 한다                  // 지나가다 상대 말을 만나면 그 자리에서 멈추고 전투
         var pof = foeStackAt(S, who, st.pos), po = pof && pof.st;
         if (po && !(S.truce > 0)) { ev.push({ t: 'passFight', who: who, sid: st.id, tile: st.pos }); var pw2 = fightPvp(S, who, st, po, ev, pof.j); if (!pw2 || !(C.PASS_CONT || durOn(S.players[who], 'charge'))) return; }
       }
@@ -524,6 +529,23 @@
         break;
       case 'special':
         specialLand(S, who, st, tile, ev);
+        break;
+      case 'clover': case 'spade':
+        me.fx.bias = tile.type === 'clover' ? 'hi' : 'lo';
+        ev.push({ t: 'tileBias', who: who, tile: st.pos, bias: me.fx.bias });
+        break;
+      case 'bless': {
+        var had = me.cards.length;
+        ev.push({ t: 'bless', who: who, tile: st.pos, full: had >= C.HAND_MAX });
+        while (me.cards.length < C.HAND_MAX) giveCard(S, who, ev);
+        break;
+      }
+      case 'curse':
+        ev.push({ t: 'curse', who: who, tile: st.pos, lost: me.cards.length });
+        me.cards = []; handEv(S, who, ev);
+        break;
+      case 'arena':
+        ev.push({ t: 'arena', who: who, tile: st.pos });
         break;
       case 'ambush':
         st.skip = 1;
@@ -673,17 +695,19 @@
         if (S.winner === null) mergeIfMet(S, who, st, ev);
       } else if (moved) {
       var kind = moveDiceKind(st);
-      var dice = rollMove(S.rng, kind), advUsed = me.fx.moveAdv;
-      if (advUsed) { var d2 = rollMove(S.rng, kind); if (sum(d2) > sum(dice)) dice = d2; }    // 홍의장군: 두 번 굴려 높은 쪽
+      var bias = me.fx.bias || 0; me.fx.bias = 0;
+      var dice = rollMove(S.rng, kind, bias), advUsed = me.fx.moveAdv;
+      if (advUsed) { var d2 = rollMove(S.rng, kind, bias); if (sum(d2) > sum(dice)) dice = d2; }    // 홍의장군: 두 번 굴려 높은 쪽
       var bonus = moveBonus(S, st), charm = me.fx.moveBonus + durN(me, 'move');
       if (me.fx.jet) { charm += me.fx.jet - sum(dice); me.fx.jet = 0; }          // 제트 부스터: 이번 이동은 3~12칸으로 확정
       me.fx.moveAdv = false; me.fx.moveBonus = 0;
       var gm = oppGang(S, who, 'yongyeok') ? C.GANG_MOVE : 0;                              // 용역깡패: 이동 -2
+      var dbl = (dice.length === 2 && dice[0] === dice[1]) ? C.DOUBLE_BONUS : 0;                // 이동 주사위 2개가 같은 눈이면 +2칸
       var veh = 0;
       if (me.vehicle && me.vehicle.turns > 0) { var vd = kind === 2 ? 1 + Math.floor(S.rng() * 4) : 1 + Math.floor(S.rng() * 6); dice = dice.concat([vd]); veh = vd; me.vehicle.turns--; if (me.vehicle.turns <= 0) { ev.push({ t: 'vehicleEnd', who: who }); me.vehicle = null; } }
       var tm = phaseOf(S) === 'morning' ? C.MORNING_MOVE : 0;
-      var total = Math.max(1, sum(dice) + bonus + charm - gm + tm);
-      ev.push({ t: 'roll', who: who, sid: st.id, dice: dice, kind: kind, bonus: bonus, charm: charm, gang: gm, adv: advUsed, total: total, veh: veh || 0, time: tm });
+      var total = Math.max(1, sum(dice) + bonus + charm - gm + tm + dbl);
+      ev.push({ t: 'roll', who: who, sid: st.id, dice: dice, kind: kind, bonus: bonus, charm: charm, gang: gm, adv: advUsed, total: total, veh: veh || 0, time: tm, dbl: dbl, bias: bias });
       if (advUsed || charm) handEv(S, who, ev);
       resting.forEach(function (s) { if (s !== st) s.skip--; });                          // 쉬던 말은 이번 턴으로 쉼이 끝난다
       advance(S, who, st, total, ev, 0);
@@ -823,7 +847,7 @@
   }
   function moveDist(kind) {
     var d = {}, a, b;
-    if (kind === 2) { for (a = 1; a <= 4; a++) for (b = 1; b <= 4; b++) d[a + b] = (d[a + b] || 0) + 1 / 16; }
+    if (kind === 2) { for (a = 1; a <= 4; a++) for (b = 1; b <= 4; b++) { var k2 = a + b + (a === b ? C.DOUBLE_BONUS : 0); d[k2] = (d[k2] || 0) + 1 / 16; } }
     else for (a = 1; a <= 6; a++) d[a] = 1 / 6;
     return d;
   }
@@ -843,6 +867,10 @@
         return 0;
       }
       case 'gang': { var gp = S.players[who]; return !gp.gang && gp.credits + sellValue(gp) >= D.GANGS[t.gk].price ? 2 : 0; }
+      case 'clover': return 1.5;
+      case 'spade': return -1.5;
+      case 'bless': return 2 * Math.max(0, C.HAND_MAX - p.cards.length);
+      case 'curse': return -2.5 * p.cards.length;
       case 'ambush': return -4;
       case 'cliff': return -C.CLIFF_BACK;
       case 'warp': case 'exit': return t.alt != null ? 0.5 * (t.to - q) + 0.5 * 6 : (t.to - q);
@@ -863,7 +891,7 @@
         if (q === D.GOAL) { v = 100 - i; break; }
         var tgm = oppGang(S, who, 'turret');
         if (tgm && tgm.pos === q) { v = i - C.GANG_TURRET_BACK - 1; expPos += pr * (D.PROG[q] - C.GANG_TURRET_BACK); break; }      // 포탑에 걸린다
-        if (C.PASS_FIGHT && i < T && q > 0) {
+        if ((C.PASS_FIGHT || D.MAP[q].type === 'arena') && i < T && q > 0) {
           var hit = null, hitP = null; for (k = 0; k < fsAll.length; k++) if (fsAll[k].st.pos === q) { hit = fsAll[k].st; hitP = S.players[fsAll[k].j]; }
           if (hit) { var a0 = estSide(S, p, M, 'atk'), d0 = estSide(S, hitP, hit, 'def'), w0 = pWin(a0.mu, a0.v, d0.mu, d0.v); v = i + w0 * 4 - (1 - w0) * 7; expPos += pr * D.PROG[q]; break; }
         }

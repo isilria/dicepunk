@@ -803,3 +803,12 @@ grant select, insert on chat to anon;
 - 주사위가 전투가 열릴 때부터 각자 머리 위에 떠 있음(물음표 + 둥실). 공격/방어 모션과 함께 **제자리에서 통통 튀며 돌다가** 값이 나오고 톡 커졌다 돌아옴. (battle.js: `throwDice` 삭제 → `mkDice/initDice/rollDice`, `drawDie` 새로)
 - `setup()`이 끝에서 `initDice(e)`를 호출하므로 거위발 선택 단계(`preChoose`)에서도 주사위가 떠 있음. 규칙·결과 계산은 그대로(연출만 변경).
 - sw.js VER 'dp-v0.52.8'.
+
+## v0.53.0 — 원작 규칙 반영 (같은 눈 보너스 + 새 타일)
+- 이동 주사위가 2개이고 같은 눈이면 이동 +2 (`CFG.DOUBLE_BONUS`, roll 이벤트 `dbl`).
+- 새 타일 5종(data.js `placeBonus`, 맵당 8개 안팎을 본선 빈 칸에 자동 배치): 클로버(다음 이동 주사위 높은 절반만) / 스페이드(낮은 절반만) — `fx.bias`, `rollMove(rng,kind,bias)`; 신의 축복(아이템 카드 가득) / 신의 저주(카드 전부 잃음); 아레나(지나가는 말도 멈춰서 싸움).
+- `CFG.PASS_FIGHT`를 false로 변경(시뮬: 한 판 68→55턴, 전투 29→15회). 아레나 칸만 지나가다 전투가 일어남.
+- 새 타일 그림은 임시 글리프(♣ ♠ ✦ ☠ ⚔, render.js `GL`). 전용 소품 그림은 추후 교체.
+- 이벤트: tileBias / bless / curse / arena (main.js 재생부). AI는 `tileValue`에 가치 추가.
+- 미구현: 주사위 합을 보고 아이템 쓰기(전투 중 아이템 창).
+- tools/lenstat.js: 길이·전투 통계 시뮬.
