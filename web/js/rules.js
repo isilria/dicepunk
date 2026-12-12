@@ -1010,7 +1010,8 @@
     return st;
   }
 
+  function coordTo(S, who, sid, d) { var st = findStack(S.players[who], sid); return st && canAct(S, who) && !stuckOf(st) ? coordTarget(S, who, st, d) : -1; }
   function coordOk(S, who, sid, d) { var st = findStack(S.players[who], sid); return !!st && canAct(S, who) && !stuckOf(st) && coordTarget(S, who, st, d) >= 0; }
-  G.Rules = { AIW: AIW, coordOk: coordOk, phaseOf: phaseOf, useAbility: useAbility, useCard: useCard, splitOff: splitOff, usable: usable, createGame: createGame, takeTurn: takeTurn, snapshot: snapshot, restore: restore, mergeNow: mergeNow, refuseMerge: refuseMerge, mulberry32: mulberry32,
+  G.Rules = { AIW: AIW, coordOk: coordOk, coordTo: coordTo, phaseOf: phaseOf, useAbility: useAbility, useCard: useCard, splitOff: splitOff, usable: usable, createGame: createGame, takeTurn: takeTurn, snapshot: snapshot, restore: restore, mergeNow: mergeNow, refuseMerge: refuseMerge, mulberry32: mulberry32,
               moveDiceKind: moveDiceKind, findStack: findStack, stackInfo: stackInfo, AIW: AIW };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

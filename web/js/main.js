@@ -93,9 +93,12 @@
     ccLayout(); el.classList.add('drop'); void el.offsetWidth; el.classList.add('in');
     G.Sfx.play(kind === 'ab' ? 'card_slam_ab' : 'card_slam', 0.95); setTimeout(function () { G.Sfx.play('card_popup_in', 0.45); }, 60); playSheet(el.querySelector('.cc-fx'), 'fx_card_popup_in', 55);
     setTimeout(function () { ccRemove(rec); }, CC_LIFE);
+    return rec;
   }
   function cardPopup(id) { castCard('item', id); }
-  G.castCardPreview = function (id) { castCard('item', id); };      // 터치: 카드를 길게 누르면 쓸 때처럼 가운데에 띄운다(실제로 쓰지는 않음)
+  var pvRec = null;
+  G.hideCardPreview = function () { if (pvRec) { try { ccRemove(pvRec); } catch (x) {} pvRec = null; } };
+  G.castCardPreview = function (id) { G.hideCardPreview(); pvRec = castCard('item', id) || null; };      // 터치: 카드를 길게 누르면 쓸 때처럼 가운데에 띄운다(실제로 쓰지는 않음)
   function battleBgm() { return Math.random() < 0.5 ? 'bgm_battle' : 'bgm_battle_b'; }     // 일반 전투곡 2종을 섞어서
   function leadStackId(who) { var l = view.stacks[who]; var s = board.sel && board.sel.who === who ? vst(who, board.sel.sid) : null; return (s || l[0]).id; }
   var CARD_FX = { charm: 'fx_use_move', ration: 'fx_use_guard', powder: 'fx_use_bonus', shield: 'fx_use_foe', reroll: 'fx_use_adv', twin: 'fx_use_dice', atkdie: 'fx_use_dice', defdie: 'fx_use_dice',
@@ -117,19 +120,17 @@
     if (st) board.stackFx(q[0], who, st.id, { scale: 1.15 });
     if (ab.fx.t) { G.Sfx.play(ab.fx.k === 'charge' ? 'aura_on' : 'aura_on', 0.7); }
   }
-  // 좌표 보정기: 앞뒤 1~6칸 고르기
+  // 좌표 보정기: 갈 수 있는 앞뒤 1~6칸을 하얗게 빛내고, 그 칸을 누르면 이동한다
   function pickCoord() {
-    return new Promise(function (res) {
-      var box = $('coordPick'), grid = $('coordGrid'), st = pickSel(); grid.innerHTML = '';
-      var ds = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6];
-      ds.forEach(function (d) {
-        var b = document.createElement('button'), ok = R.coordOk(S, 0, st.id, d);
-        b.textContent = (d > 0 ? '앞 ' : '뒤 ') + Math.abs(d); b.disabled = !ok;
-        b.onclick = function () { box.classList.remove('on'); G.Sfx.play('ui_confirm'); res({ sid: st.id, d: d }); };
-        grid.appendChild(b);
-      });
-      $('coordCancel').onclick = function () { box.classList.remove('on'); G.Sfx.play('ui_cancel'); res(null); };
-      box.classList.add('on'); G.Sfx.play('ui_click');
+    var st = pickSel(), tiles = [], seen = {};
+    [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].forEach(function (d) { var to = R.coordTo(S, 0, st.id, d); if (to >= 0 && !seen[to]) { seen[to] = 1; tiles.push({ i: to, d: d }); } });
+    var box = $('coordPick'); if (!tiles.length) return Promise.resolve(null);
+    $('coordGrid').innerHTML = ''; box.classList.add('on'); G.Sfx.play('ui_click'); board.setFollow(true);
+    $('coordCancel').onclick = function () { G.Sfx.play('ui_cancel'); board.endPick(null); };
+    return board.pickTile(tiles).then(function (t) {
+      box.classList.remove('on');
+      if (!t) return null;
+      G.Sfx.play('ui_confirm'); return { sid: st.id, d: t.d };
     });
   }
   function balloon(html, ms) {

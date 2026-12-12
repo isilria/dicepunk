@@ -1156,3 +1156,12 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
 html, body { box-sizing: border-box; }
 body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 #items .abtn.card.fightonly.ready, #boardWrap > #items .abtn.card.fightonly.ready { border-style: solid; border-color: #fff; opacity: 1; }
+
+/* 좌표 보정기: 칸을 직접 누르는 방식이라 안내 막대만 위쪽에 작게 */
+.coordpick { top: 14px; transform: translate(-50%, 0) scale(.96); padding: 8px 14px; display: none; border-radius: 14px; pointer-events: auto; }
+.coordpick.on { display: flex; align-items: center; gap: 12px; transform: translate(-50%, 0) scale(1); }
+.coordpick .cq { margin: 0; font-size: 15px; }
+.coordpick .cgrid { display: none; }
+
+/* 누르고 있을 때 iOS 복사·미리보기 창이 뜨지 않게 */
+#items, #abils, #pieces, .cslot, .pab, .pcard, .abtn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

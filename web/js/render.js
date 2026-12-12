@@ -164,6 +164,7 @@
     this.drawTileFx(ctx);
     this.drawStackFx(ctx);
     this.drawFork(ctx, now);
+    this.drawPick(ctx, now);
 
     // 떠오르는 글자
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 26px sans-serif';
@@ -482,6 +483,26 @@
       ctx.restore();
     });
   };
+  // 칸 고르기: tiles=[{i, d}] 칸을 하얗게 빛내고, 누른 칸의 {i,d}(취소는 null)로 약속을 푼다
+  Board.prototype.pickTile = function (tiles) {
+    var self = this; this.endPick(null);
+    return new Promise(function (res) { self.pickTiles = { tiles: tiles, res: res }; });
+  };
+  Board.prototype.endPick = function (t) { var p = this.pickTiles; if (!p) return; this.pickTiles = null; p.res(t); };
+  Board.prototype.drawPick = function (ctx, now) {
+    var pk = this.pickTiles; if (!pk) return;
+    var pulse = 0.6 + 0.4 * Math.sin(now / 200), s = TS - 14, self = this;
+    pk.tiles.forEach(function (t) {
+      var p = tileXY(t.i), cy0 = p.y + 6, rx = 47, ry = 29;
+      function hex() { ctx.beginPath(); for (var q = 0; q < 6; q++) { var a = q * Math.PI / 3, px = p.x + Math.cos(a) * rx, py = cy0 + Math.sin(a) * ry; if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.closePath(); }
+      ctx.save(); ctx.shadowColor = '#fff'; ctx.shadowBlur = 14 + 10 * pulse; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.globalAlpha = 0.65 + 0.35 * pulse;
+      hex(); ctx.stroke(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.16)'; hex(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.font = 'bold 16px "Sebang Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var lb = (t.d > 0 ? '앞 ' : '뒤 ') + Math.abs(t.d); ctx.lineWidth = 5; ctx.strokeStyle = '#0b0e1a'; ctx.fillStyle = '#fff';
+      ctx.strokeText(lb, p.x, cy0 + ry + 14); ctx.fillText(lb, p.x, cy0 + ry + 14);
+      ctx.restore();
+    });
+  };
   Board.prototype.forkKey = function (key) {
     var f = this.fork; if (!f) return false;
     var vx = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0, vy = key === 'ArrowDown' ? 1 : key === 'ArrowUp' ? -1 : 0;
@@ -542,14 +563,23 @@
         var hit = -1, hd = 56; self.fork.opts.forEach(function (o, k) { var d = Math.hypot(o.x - wx, o.y - wy); if (d < hd) { hd = d; hit = k; } });
         if (hit >= 0) { self.pickFork(hit); return; }
       }
-      drag = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); });
+      drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', function (e) {
       if (!drag) return;
+      if (!drag.moved) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10) return; drag.moved = true; cv.classList.add('drag'); }     // 손가락이 살짝 떨리는 정도로는 시점 따라가기가 꺼지지 않는다
       var r = cv.getBoundingClientRect(), sc = Math.min(r.width / cv.width, r.height / cv.height);
       self.cam.x -= (e.clientX - drag.x) / sc / self.zoom; self.cam.y -= (e.clientY - drag.y) / sc / self.zoom;
-      drag = { x: e.clientX, y: e.clientY }; self.setFollow(false); self.clampCam();
+      drag.x = e.clientX; drag.y = e.clientY; self.setFollow(false); self.clampCam();
     });
-    var up = function () { drag = null; cv.classList.remove('drag'); };
+    var up = function (e) {
+      var d = drag; drag = null; cv.classList.remove('drag');
+      if (d && !d.moved && e && e.type === 'pointerup' && self.pickTiles) {            // 칸 고르기(좌표 보정기): 하이라이트된 칸을 누르면 그 칸으로
+        var r0 = cv.getBoundingClientRect(), sc0 = Math.min(r0.width / cv.width, r0.height / cv.height);
+        var wx = self.cam.x + ((e.clientX - r0.left - (r0.width - cv.width * sc0) / 2) / sc0 - cv.width / 2) / self.zoom, wy = self.cam.y + ((e.clientY - r0.top - (r0.height - cv.height * sc0) / 2) / sc0 - cv.height / 2) / self.zoom;
+        var best = null, bd = 70; self.pickTiles.tiles.forEach(function (t) { var p = tileXY(t.i), dd = Math.hypot(p.x - wx, p.y - wy); if (dd < bd) { bd = dd; best = t; } });
+        if (best) self.endPick(best);
+      }
+    };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     // 미니맵: 누르거나 끌면 그 위치로 시점 이동
     var mm = this.mini, mdrag = false;

@@ -2,30 +2,41 @@
    - 0.45초 이상 누르고 있으면 그 칸/카드의 설명이 뜨고, 손을 떼면 잠시 뒤 사라진다. 이때는 선택·클릭이 일어나지 않는다. */
 (function () {
   'use strict';
-  var timer = null, target = null, fired = false, sx = 0, sy = 0;
+  var timer = null, target = null, fired = false, sx = 0, sy = 0, hideT = null;
+  var HOLD_MS = 300;                                                       // 길게 누르기 시간(짧게): 설명 보기가 힘들다는 의견 반영
   function holder(el) { while (el && el !== document.body) { if (typeof el.onmouseenter === 'function') return el; el = el.parentNode; } return null; }
+  function show(el) {
+    var cid = el.dataset && el.dataset.cid;
+    try { if (cid && window.castCardPreview) window.castCardPreview(cid); else el.onmouseenter(new MouseEvent('mouseenter')); } catch (x) {}
+  }
+  function leave(el) {
+    try { if (el.dataset && el.dataset.cid) { if (window.hideCardPreview) window.hideCardPreview(); } else if (el.onmouseleave) el.onmouseleave(new MouseEvent('mouseleave')); } catch (x) {}
+  }
   document.addEventListener('touchstart', function (e) {
     var t = e.touches[0]; if (!t || e.touches.length > 1) return;
+    if (hideT) { clearTimeout(hideT); hideT = null; }
     fired = false; target = holder(e.target); if (!target) return;
     sx = t.clientX; sy = t.clientY;
-    timer = setTimeout(function () {
-      fired = true;
-      try {
-        var cid = target.dataset && target.dataset.cid;
-        if (cid && window.castCardPreview) window.castCardPreview(cid); else target.onmouseenter(new MouseEvent('mouseenter'));
-      } catch (x) {}
-    }, 450);
+    timer = setTimeout(function () { timer = null; fired = true; show(target); if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {} }, HOLD_MS);
   }, { passive: true, capture: true });
+  // 누른 채로 손가락을 옆으로 밀면 그 아래에 있는 아이템·특수능력으로 설명이 따라간다
   document.addEventListener('touchmove', function (e) {
-    var t = e.touches[0]; if (!t || !timer) return;
-    if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) { clearTimeout(timer); timer = null; }
-  }, { passive: true, capture: true });
+    var t = e.touches[0]; if (!t) return;
+    if (fired) {
+      if (e.cancelable) e.preventDefault();
+      var el = document.elementFromPoint(t.clientX, t.clientY), nx = el ? holder(el) : null;
+      if (nx && nx !== target && ((nx.dataset && nx.dataset.cid) || /\bpab\b/.test(nx.className || ''))) { leave(target); target = nx; show(nx); }
+      return;
+    }
+    if (!timer) return;
+    if (Math.abs(t.clientX - sx) > 14 || Math.abs(t.clientY - sy) > 14) { clearTimeout(timer); timer = null; }
+  }, { passive: false, capture: true });
   function end(e) {
     if (timer) { clearTimeout(timer); timer = null; }
     if (fired && target) {
       var tg = target; fired = false;
       if (e.cancelable) e.preventDefault();                              // 길게 눌렀을 때는 클릭으로 이어지지 않게
-      setTimeout(function () { try { if (tg.onmouseleave) tg.onmouseleave(new MouseEvent('mouseleave')); } catch (x) {} }, 1800);
+      hideT = setTimeout(function () { hideT = null; leave(tg); }, 1800);
     }
   }
   document.addEventListener('touchend', end, { passive: false, capture: true });
