@@ -183,13 +183,13 @@
   var PROP = { start: ['tile_p_start', 64, 80], goal: ['tile_p_goal', 64, 80], supply: ['tile_p_supply', 64, 80], drum: ['tile_p_drum', 64, 80],
     parcel: ['tile_p_parcel', 64, 80], ambush: ['tile_p_ambush', 64, 80], cliff: ['tile_p_cliff', 64, 80], warp: ['tile_p_warp', 64, 80],
     event: ['tile_p_event', 64, 80], treasure: ['tile_p_treasure', 64, 80], exit: ['tile_p_exit', 64, 80], fork: ['tile_p_fork', 64, 80], gang_yongyeok: ['tile_p_gang_yongyeok', 128, 80, 0.7], gang_sniper: ['tile_p_gang_sniper', 128, 80, 0.7], gang_turret: ['tile_p_gang_turret', 128, 80, 0.7], gang_assassin: ['tile_p_gang_assassin', 128, 80, 0.7], mobC: ['tile_p_mob_c', 64, 80],
-    mobB: ['tile_p_mob_b', 64, 80], boss: ['tile_p_mob_boss', 80, 96] };
+    mobB: ['tile_p_mob_b', 64, 80], clover: ['tile_p_clover', 64, 80], spade: ['tile_p_spade', 64, 80], bless: ['tile_p_bless', 64, 80], curse: ['tile_p_curse', 64, 80], arena: ['tile_p_arena', 64, 80], boss: ['tile_p_mob_boss', 80, 96] };
   var HX = 64, HY = 60, FACE = 24;        // 화면에서의 타일 크기(2배), 윗면 높이
   // 밟기 효과(fx_tile_<이름>.png): [프레임 폭, 높이, 프레임 수, 프레임당 ms]
   var FXS = { land: [64, 48, 5, 70], supply: [96, 112, 6, 90], drum: [128, 96, 6, 90], parcel: [128, 64, 6, 70], ambush: [96, 112, 6, 90], cliff: [128, 128, 8, 80],
     warp: [96, 112, 12, 70], event: [96, 112, 6, 90], flag: [128, 96, 6, 90], mob: [112, 96, 6, 90], boss: [144, 112, 8, 90], treasure: [96, 112, 8, 90],
     goal: [160, 128, 8, 100], trap_set: [96, 96, 8, 80], trap_hit: [96, 96, 8, 80], trap_end: [96, 96, 6, 90], vehicle_get: [96, 96, 8, 90], teleport_out: [96, 96, 8, 80], teleport_in: [96, 96, 8, 80], start: [96, 112, 8, 90], exit: [96, 112, 6, 90], visited: [64, 48, 4, 90],
-    seoul_special: [96, 96, 8, 90], tokyo_special: [96, 96, 8, 90], singapore_special: [96, 96, 8, 90], newyork_special: [96, 96, 8, 90], prague_special: [96, 96, 8, 90] };
+    clover: [96, 112, 6, 90], spade: [96, 112, 6, 90], bless: [96, 112, 6, 90], curse: [96, 112, 6, 90], arena: [128, 96, 6, 90], seoul_special: [96, 96, 8, 90], tokyo_special: [96, 96, 8, 90], singapore_special: [96, 96, 8, 90], newyork_special: [96, 96, 8, 90], prague_special: [96, 96, 8, 90] };
   // 칸 번호 i의 '밟기 효과'를 재생한다. name은 FXS의 이름, opt.from/count로 프레임 일부만(전송의 출발/도착), opt.color로 흰색 효과에 색을 입힘
   Board.prototype.tileFx = function (name, tile, opt) {
     var d = FXS[name]; if (!d || !G.Assets.get('fx_tile_' + name)) return;
@@ -280,7 +280,7 @@
     }
     // 소품: 글자 대신 그림으로 뜻을 전한다
     var key = null, fi = fl % 2;
-    if (type === 'start' || type === 'goal' || type === 'drum' || type === 'parcel' || type === 'ambush' || type === 'cliff' || type === 'warp' || type === 'event' || type === 'exit' || type === 'fork') key = type;
+    if (type === 'start' || type === 'goal' || type === 'drum' || type === 'parcel' || type === 'ambush' || type === 'cliff' || type === 'warp' || type === 'event' || type === 'exit' || type === 'fork' || type === 'clover' || type === 'spade' || type === 'bless' || type === 'curse' || type === 'arena') key = type;
     else if (type === 'supply' || type === 'treasure') { key = type; fi = taken ? 1 : 0; }
     else if (type === 'gang') key = 'gang_' + tile.gk;
     else if (type === 'mob') key = tile.mob === 'B' ? 'mobB' : 'mobC';
@@ -288,13 +288,6 @@
     if (type === 'special') { key = 'special'; PROP.special = ['tile_p_' + D.MAPID + '_special', 64, 80]; }
     if (type === 'special') this.drawSpecialBase(ctx, tile, p, now);
     if (type === 'goal') fi = 0;
-    var GL = { clover: ['♣', '#6fe08a'], spade: ['♠', '#d8d8f0'], bless: ['✦', '#ffe27a'], curse: ['☠', '#c78bff'], arena: ['⚔', '#ff9a7a'] }[type];
-    if (GL) {   // 원작 타일은 글리프로 표시(전용 그림은 추후 교체)
-      var gy = p.y - 6 + Math.sin(now / 380 + tile.i) * 2;
-      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 34px sans-serif';
-      ctx.lineWidth = 5; ctx.strokeStyle = '#1d150d'; ctx.strokeText(GL[0], p.x, gy);
-      ctx.fillStyle = GL[1]; ctx.fillText(GL[0], p.x, gy); ctx.restore();
-    }
     if (key && PROP[key]) {
       var pr = PROP[key], im = A.get(pr[0]);
       if (im) {

@@ -812,3 +812,8 @@ grant select, insert on chat to anon;
 - 이벤트: tileBias / bless / curse / arena (main.js 재생부). AI는 `tileValue`에 가치 추가.
 - 미구현: 주사위 합을 보고 아이템 쓰기(전투 중 아이템 창).
 - tools/lenstat.js: 길이·전투 통계 시뮬.
+
+## v0.53.1 — 새 타일 5종 그림·효과음 반영
+- 외주 납품(DICEPUNK_new_tiles_5types) 검수 통과(규격·프레임·소리 길이 이상 없음) 후 img/ sfx/에 추가.
+- 소품 tile_p_{clover,spade,bless,curse,arena}(64×80 ×2프레임), 밟기 효과 fx_tile_*(clover/spade/bless/curse 96×112×6, arena 128×96×6), 효과음 sfx_tile_*.wav.
+- render.js 임시 글리프 제거, PROP/FXS 등록. 저주 소리는 기존 sfx_curse와 겹치므로 `Sfx.play('curse_tile')`로 sfx_tile_curse.wav를 재생.

@@ -7,9 +7,9 @@
     'tile_treasure', 'tile_exit', 'bg_battle_dongnae_far', 'bg_battle_dongnae_mid', 'bg_battle_dongnae_floor',
     'mob_drone_battle', 'mob_guard_battle', 'boss_gate_battle',
     'tile_hex_base', 'tile_hex_active', 'tile_hex_visited', 'tile_link', 'tile_grade_pips',
-    'tile_p_fork', 'arrow_fork_main', 'arrow_fork_alt', 'tile_p_start', 'tile_p_goal', 'tile_p_supply', 'tile_p_drum', 'tile_p_parcel', 'tile_p_ambush', 'tile_p_cliff', 'tile_p_warp', 'tile_p_event',
+    'tile_p_fork', 'arrow_fork_main', 'arrow_fork_alt', 'tile_p_start', 'tile_p_goal', 'tile_p_supply', 'tile_p_drum', 'tile_p_parcel', 'tile_p_ambush', 'tile_p_cliff', 'tile_p_warp', 'tile_p_event', 'tile_p_clover', 'tile_p_spade', 'tile_p_bless', 'tile_p_curse', 'tile_p_arena',
     'tile_p_mob_c', 'tile_p_mob_b', 'tile_p_mob_boss', 'tile_p_treasure', 'tile_p_exit', 'tile_p_secret', 'ui_effect_icons',
-    'fx_tile_land', 'fx_tile_supply', 'fx_tile_drum', 'fx_tile_parcel', 'fx_tile_ambush', 'fx_tile_cliff', 'fx_tile_warp', 'fx_tile_event',
+    'fx_tile_land', 'fx_tile_supply', 'fx_tile_drum', 'fx_tile_parcel', 'fx_tile_ambush', 'fx_tile_cliff', 'fx_tile_warp', 'fx_tile_event', 'fx_tile_clover', 'fx_tile_spade', 'fx_tile_bless', 'fx_tile_curse', 'fx_tile_arena',
     'fx_tile_flag', 'fx_tile_mob', 'fx_tile_boss', 'fx_tile_treasure', 'fx_tile_goal', 'fx_tile_start', 'fx_tile_exit', 'fx_tile_visited',
     'ter_stain_wet', 'ter_stain_cable', 'ter_stain_crack', 'ter_stain_oil', 'ter_canal_v', 'ter_canal_end', 'ter_bridge_h', 'ter_bridge_v',
     'ter_hill_container', 'ter_hill_debris', 'ter_hill_scrap', 'ter_tree_antenna', 'ter_tree_vent', 'ter_tree_holotree', 'ter_dense_pipes',
@@ -107,7 +107,7 @@
     play: function (n, vol) {
       if (settings.sfx <= 0) return;
       try {
-        var file = NEWSFX[n] ? 'sfx/sfx_' + n + '.wav' : 'sfx/sfx_tile_' + n + '.wav';
+        var file = n === 'curse_tile' ? 'sfx/sfx_tile_curse.wav' : NEWSFX[n] ? 'sfx/sfx_' + n + '.wav' : 'sfx/sfx_tile_' + n + '.wav';
         var a = sfxCache[n]; if (!a) { a = sfxCache[n] = new Audio(file); a.preload = 'auto'; }
         var c = a.cloneNode(); c.volume = Math.max(0, Math.min(1, (vol == null ? 1 : vol) * settings.sfx)); var pr = c.play(); if (pr && pr.catch) pr.catch(function () {});
       } catch (e) {}

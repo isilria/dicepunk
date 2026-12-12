@@ -677,22 +677,22 @@
         break;
       }
       case 'tileBias':
-        G.Sfx.play('event');
+        board.tileFx(e.bias === 'hi' ? 'clover' : 'spade', e.tile); G.Sfx.play(e.bias === 'hi' ? 'clover' : 'spade');
         addLog(WHO[who] + (e.bias === 'hi' ? ' 클로버! 다음 이동 주사위가 높게 나옵니다' : ' 스페이드… 다음 이동 주사위가 낮게 나옵니다'), CLS[who]);
         await balloon('<div class="bt">' + (e.bias === 'hi' ? '♣ 클로버!' : '♠ 스페이드…') + '</div><div class="sub">다음 이동 주사위 ' + (e.bias === 'hi' ? '높은 눈만' : '낮은 눈만') + '</div>', 1000);
         break;
       case 'bless':
-        G.Sfx.play('event');
+        board.tileFx('bless', e.tile); G.Sfx.play('bless');
         addLog(WHO[who] + ' 신의 축복! 아이템 카드를 가득 채움', CLS[who]);
         await balloon('<div class="bt">✦ 신의 축복!</div><div class="sub">아이템 카드를 가득 채웁니다</div>', 1000);
         break;
       case 'curse':
-        G.Sfx.play('ambush');
+        board.tileFx('curse', e.tile); G.Sfx.play('curse_tile');
         addLog(WHO[who] + ' 신의 저주… 아이템 카드 ' + e.lost + '장 잃음', CLS[who]);
         await balloon('<div class="bt">☠ 신의 저주…</div><div class="sub">아이템 카드를 모두 잃습니다</div>', 1000);
         break;
       case 'arena':
-        G.Sfx.play('ambush');
+        board.tileFx('arena', e.tile); G.Sfx.play('arena');
         addLog(WHO[who] + ' 아레나! 지나가는 말도 싸워야 합니다', CLS[who]);
         await balloon('<div class="bt">⚔ 아레나!</div><div class="sub">이 칸을 지나는 말은 멈춰서 싸웁니다</div>', 900);
         break;
