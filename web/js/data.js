@@ -13,7 +13,7 @@
     PUSH_CAP: 6,           // 전투 패배 시 최대 밀려나는 칸 수
     SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, RANDOM_TILES: true, DOUBLE_BONUS: 2, TRAP_TURNS: 3, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: true, TIME_ATTR: true, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
     DRUM_BUFF: 2,
-    NET_ATK_SUP: 3,        // 넷러너가 지원일 때 공격 보조에 더해지는 값
+    NET_ATK_SUP: 4,        // 넷러너가 지원일 때 공격 보조에 더해지는 값
     DECK_SUP: 0,           // 덱커가 지원일 때 공격·방어 보조 양쪽에 더해지는 값
     PARCEL_STEPS: 3,
     CLIFF_BACK: 10,
@@ -80,7 +80,7 @@
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
-  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":7,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5};
+  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":5,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5};
   HEROES.forEach(function (h) {
     h.cost = COST[h.id] || 6;
     h.tier = h.cost >= 9 ? '밸류어블 체스맨' : h.cost >= 6 ? '노멀 체스맨' : '베이직 체스맨';      // 등급 표시는 비용에서 정한다
