@@ -11,7 +11,7 @@
     <Version>0.40.0</Version>
     <ApplicationIcon>DicePunk.ico</ApplicationIcon>
     <FileVersion>0.2.0.0</FileVersion>
-    <AssemblyTitle>다이스펑크 (DICEPUNK)</AssemblyTitle>
+    <AssemblyTitle>주령구의 속사정</AssemblyTitle>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 

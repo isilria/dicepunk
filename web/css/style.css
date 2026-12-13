@@ -468,7 +468,7 @@ body { overflow: hidden; }
 #result.lose { background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.6)), url('../img/result_lose.png'); }
 
 /* v0.26 first screen: logo image, hero group, sprite buttons */
-#menu .logo { left: 4%; top: 3%; width: min(46%, 820px); }
+#menu .logo { left: 4%; top: 3%; width: min(31%, 520px); }
 #menu .logo img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
 #menu .logo .l1, #menu .logo .l2, #menu .logo i { display: none; }
 #menu .mshade { background: linear-gradient(180deg, rgba(8,10,24,.25) 0%, rgba(8,10,24,0) 40%, rgba(8,10,24,.2) 100%); }
@@ -717,7 +717,7 @@ h1 { background: none; color: #e9f6fa; -webkit-text-fill-color: #e9f6fa; letter-
 #menu .mbtn:active { transform: translateX(3px) scale(.98); }
 #menu .setpop { right: auto; left: 4%; top: calc(27% + 230px); transform-origin: top left; }
 #menu .mfoot { left: 4%; }
-#menu .logo { left: 4%; top: 4%; width: min(52%, 760px); }
+#menu .logo { left: 4%; top: 4%; width: min(34%, 520px); }
 #menu .mnav { top: 33%; }
 #menu .setpop { top: calc(33% + 230px); }
 

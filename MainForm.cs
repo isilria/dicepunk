@@ -24,7 +24,7 @@ namespace DicePunk
 
         public MainForm()
         {
-            Text = "다이스펑크 (DICEPUNK)";
+            Text = "주령구의 속사정";
             try { using (var st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("DicePunk.ico")) { if (st != null) Icon = new System.Drawing.Icon(st); } } catch { }
             ClientSize = new Size(1180, 760);
             MinimumSize = new Size(820, 600);
@@ -78,7 +78,7 @@ namespace DicePunk
             {
                 // WebView2 런타임이 없을 때 등 (웹 화면 자체를 못 띄우는 경우라 어쩔 수 없이 기본 상자 사용)
                 MessageBox.Show("게임 화면을 열 수 없습니다.\nMicrosoft Edge WebView2 런타임이 필요합니다.\n\n" + ex.Message,
-                    "다이스펑크", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "주령구의 속사정", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 Close();
             }
         }

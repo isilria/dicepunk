@@ -36,17 +36,17 @@
   // ⚠ 아래 영웅 이름은 임시(가칭)입니다. 최종 이름이 정해지면 name만 바꾸면 됩니다. (tier: 밸류어블/노멀/베이직 체스맨, fac: 솔로/기업/스프롤)
   var HEROES = [
     { id: 'chungmu', name: '해무', attr: 'chaek', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 2, atk: 1, def: 2, int: 5 } },
-    { id: 'jingbi', name: '막심', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 1, atk: 1, def: 2, int: 4 } },
+    { id: 'jingbi', name: '막심', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 1, atk: 1, def: 3, int: 4 } },
     { id: 'hongui', name: '진홍', attr: 'pung', tier: '노멀 체스맨', fac: '피지컬', stats: { move: 1, atk: 3, def: 2, int: 1 } },
     { id: 'jilpung', name: '섬광', attr: 'mu', tier: '노멀 체스맨', fac: '피지컬', stats: { move: 1, atk: 4, def: 2, int: 1 } },
     { id: 'haengju', name: '포트', attr: 'seong', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 4, int: 2 } },
     { id: 'jinju', name: '파라솔', attr: 'seong', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 1, def: 4, int: 2 } },
     { id: 'jedok', name: '금가희', attr: 'pung', tier: '노멀 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 3, int: 2 } },
-    { id: 'gwisin', name: '오니', attr: 'none', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 1, atk: 4, def: 2, int: 1 } },
+    { id: 'gwisin', name: '오니', attr: 'none', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 1, atk: 4, def: 3, int: 1 } },
     { id: 'gwiseok', name: '아이언 버팔로', attr: 'mu', tier: '노멀 체스맨', fac: '피지컬', stats: { move: 1, atk: 4, def: 1, int: 1 } },
     { id: 'sugun', name: '보라매', attr: 'mu', tier: '노멀 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 3, int: 2 } },
     { id: 'assassin', name: '소율', attr: 'pung', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 4, def: 1, int: 1 } },
-    { id: 'mage', name: '세영', attr: 'chaek', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 1, atk: 1, def: 2, int: 5 } },
+    { id: 'mage', name: '세영', attr: 'chaek', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 1, atk: 2, def: 2, int: 5 } },
     { id: 'support', name: '채림', attr: 'seong', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 3, int: 3 } },
     { id: 'seosan', name: '노선', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 1, atk: 1, def: 2, int: 4 } },
     { id: 'hanum', name: '통덕형', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 1, atk: 1, def: 2, int: 4 } },
@@ -80,7 +80,7 @@
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
-  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":9,"jinju":6,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":6,"ganbe":8,"sudodan":2,"runner":7,"ghostproc":3,"f_brawler":8,"f_racer":7,"f_blade":7,"f_gunner":7,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":7,"d_mech":4,"d_bar":5};
+  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":7,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5};
   HEROES.forEach(function (h) {
     h.cost = COST[h.id] || 6;
     h.tier = h.cost >= 9 ? '밸류어블 체스맨' : h.cost >= 6 ? '노멀 체스맨' : '베이직 체스맨';      // 등급 표시는 비용에서 정한다
