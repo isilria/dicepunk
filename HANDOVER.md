@@ -859,3 +859,9 @@ grant select, insert on chat to anon;
 - floats에 size/life 옵션 추가, 합계 숫자는 `t.num`을 트윈해 Math.round로 표시.
 - 테스트: /tmp/cheer.py (시뮬 이벤트를 `__dbg2.play`로 재생). 새 에셋 없음, 기존 skill_buff_int·dice_land 효과음 재사용.
 - 메모: 넷러너 지원(지력5)이 atk 지원 12까지 나옴(주사위 1개=6 대비 큼) — 밸런스 후보.
+
+## v0.55.0 — 서울 맵 사이버펑크 리디자인(외주 1·2차 납품 적용)
+- 교체된 에셋(전부 기존과 같은 이름·크기): 보드 배경 3시간대(bg_board_seoul_morning/dusk/night), 건물 13종+_lit(bld_seoul_sp_*), 옥상 소품 5종(prop_seoul_sp_*), 효과(fx_seoul_mist/steam/airship_a,b), 칸 블록(tile_blk_seoul_brass/_fx), 전투 배경(bg_battle_seoul_far/mid/floor, bg_battle_boss_seoul), 맵 카드/아이콘(ui_map_seoul, ui_map_seoul_icon).
+- 코드는 그대로(파일만 교체). 이전 스팀펑크 그림은 git 기록(v0.54.4 이전)에 남아 있음.
+- 받았지만 쓰지 않는 파일: tile_hex_base.png(서울 보드는 tile_blk_seoul_brass 사용).
+- 남은 일: 시간대 색보정(dio.js TINT_*)이 새 그림에는 밤이 너무 어두울 수 있으니 필요 시 조정, 다른 4개 도시와 영웅 캐릭터는 아직 옛 스타일.
