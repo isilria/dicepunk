@@ -888,3 +888,8 @@ grant select, insert on chat to anon;
 - 소품 prop_prague_sp_b/c/d 는 크기가 기존과 다름(64×128, 80×96, 96×96; 의뢰서 크기 오기). 게임에서 정상 표시 확인.
 - 전투 far·boss 의 시계탑/돌다리 구도가 실존 명소와 비슷한 편(홀로그램 링 등으로 변형됨).
 - 이제 서울·도쿄·싱가포르·뉴욕·프라하 보드/건물/전투 배경이 모두 사이버펑크. 남은 옛 스타일: 영웅 캐릭터, 특수 칸 소품 tile_p_*, 타이틀 배경.
+
+## v0.56.1 — 칸 소품 사이버펑크 교체
+- 외주 시안 5 + 2단계 12 적용(파일 이름·크기 동일, 코드 변경 없음): 도시별 특수 칸 소품 tile_p_{tokyo,singapore,newyork,prague,seoul}_special 5종 + 밟기 효과 fx_tile_*_special 5종, 도착(tile_p_goal)·보물(tile_p_treasure)·비밀(tile_p_secret)·출발(tile_p_start) 소품, 효과 fx_tile_goal/start/treasure.
+- 알려진 점: 뉴욕 맨홀 소품은 납작해서 다른 소품보다 눈에 덜 띔. 밟기 효과는 링+입자 정도로 단순.
+- 남은 옛 스타일: 영웅 캐릭터, 타이틀 배경.
