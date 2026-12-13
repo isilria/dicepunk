@@ -865,3 +865,8 @@ grant select, insert on chat to anon;
 - 코드는 그대로(파일만 교체). 이전 스팀펑크 그림은 git 기록(v0.54.4 이전)에 남아 있음.
 - 받았지만 쓰지 않는 파일: tile_hex_base.png(서울 보드는 tile_blk_seoul_brass 사용).
 - 남은 일: 시간대 색보정(dio.js TINT_*)이 새 그림에는 밤이 너무 어두울 수 있으니 필요 시 조정, 다른 4개 도시와 영웅 캐릭터는 아직 옛 스타일.
+
+## v0.55.1 — 도쿄 맵(요조라) 사이버펑크 리디자인
+- 외주 시안 9개 + 전량 38개 적용(파일 이름·크기 동일, 코드 변경 없음): 보드 배경 3시간대, 건물 13종+_lit, 소품 5종, 효과(mist/amb/sky_a/sky_b), tile_blk_tokyo(+fx), 전투 배경 far/mid/floor/boss, ui_map_tokyo(+icon).
+- 알려진 아쉬운 점: bg_battle_tokyo_floor.png가 평평한 남색 + 색 얼룩뿐이라 far의 아래쪽 거리 그림을 덮어 허전함(서울 floor처럼 젖은 아스팔트 디테일로 재작업 요청 예정). 낮(morning) 배경은 밤 그림을 안개빛으로 씻은 느낌.
+- 남은 도시: 싱가포르, 뉴욕, 프라하(아직 옛 스타일).
