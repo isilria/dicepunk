@@ -67,7 +67,7 @@
       a.o[a.p] = a.a + (a.b - a.a) * a.e(k);
       if (k >= 1) { a.o[a.p] = a.b; this.tw.splice(i, 1); a.res(); }
     }
-    for (i = this.floats.length - 1; i >= 0; i--) { var f = this.floats[i]; f.age += dt; f.y -= dt * 0.05; if (f.age > 1100) this.floats.splice(i, 1); }
+    for (i = this.floats.length - 1; i >= 0; i--) { var f = this.floats[i]; f.age += dt; f.y -= dt * 0.05; if (f.age > (f.life || 1100)) this.floats.splice(i, 1); }
     for (i = this.fx.length - 1; i >= 0; i--) { this.fx[i].age += dt; if (this.fx[i].age > 320) this.fx.splice(i, 1); }
     this.draw(now);
   };
@@ -123,6 +123,9 @@
       right = infoUnits(e.infos[e.foe], 'R', o.rightTeam);
     }
     this.L = left; this.R = right;
+    this.supId = { L: null, R: null };
+    if (e.kind === 'mob') { this.supId.L = e.infos[0].sup || null; }
+    else { this.supId.L = e.infos[e.who].sup || null; this.supId.R = e.infos[e.foe].sup || null; }
     this.units = left.concat(right);
     this.e = e; this.o = o;
     this.bossBg = !!(o.mob && o.mob.boss);
@@ -185,6 +188,48 @@
       jobs.push(self.wait(k * 90).then(function () { d.state = 'spin'; return self.tween(d, 't', 1, 1000, lin); }).then(function () { d.state = 'done'; }));
     });
     return Promise.all(jobs).then(function () { return self.wait(200); });
+  };
+
+  // 지원 영웅 연출: 뒤에서 동작을 취하며 머리 위로 +N 이 떠오르고, 합계가 차례로 올라간다.
+  Battle.prototype.supUnit = function (side) {
+    var id = this.supId && this.supId[side]; if (!id) return null;
+    var list = side === 'L' ? this.L : this.R, spr = 'hero_' + id, r = null;
+    list.forEach(function (u) { if (u.spr === spr && u !== list.front) r = u; });
+    return r;
+  };
+  Battle.prototype.bumpTotal = async function (side, num, sub) {
+    var t = this.tot[side]; if (!t) return;
+    t.sub = sub; t.pulse = 1; G.Sfx.play('dice_land', 0.5);
+    this.tween(t, 'pulse', 0, 420, ease);
+    await this.tween(t, 'num', num, 320, ease);
+  };
+  Battle.prototype.cheer = async function (u, text, color) {
+    this.setPose(u, 'ready');
+    await this.tween(u, 'oy', -16, 150);
+    this.setPose(u, 'attack'); G.Sfx.play('skill_buff_int', 0.7);
+    this.floats.push({ x: u.x + u.ox, y: u.y - 150, text: text, color: color, age: 0, size: 46, life: 1500 });
+    await this.tween(u, 'oy', 0, 220);
+    this.setPose(u, 'idle');
+  };
+  // 한 쪽 판정 결과 보여 주기: 주사위 합 → 지원 영웅 → 그 밖의 보정 → 최종 합계
+  Battle.prototype.resolveSide = async function (side, r, sub) {
+    var dsum = r.dice.reduce(function (a, b) { return a + b; }, 0), sup = r.support || 0, rest = r.total - dsum - sup;
+    var u = sup > 0 ? this.supUnit(side) : null;
+    if (!u || (!sup && !rest)) { await this.showTotal(side, r.total, sub); return; }
+    var run = dsum;
+    await this.showTotal(side, run, '주사위 ' + dsum);
+    await this.wait(260);
+    run += sup;
+    await this.cheer(u, '+' + sup, '#6ff0e0');
+    await this.bumpTotal(side, run, '주사위 ' + dsum + ' + 지원 ' + sup);
+    await this.wait(200);
+    if (rest !== 0) {
+      var cx = side === 'L' ? 250 : 550;
+      this.floats.push({ x: cx, y: 36, text: (rest > 0 ? '+' : '−') + Math.abs(rest), color: rest > 0 ? '#ffd23f' : '#ff8a7a', age: 0, size: 34, life: 1100 });
+      await this.wait(160);
+    }
+    await this.bumpTotal(side, r.total, sub);
+    await this.wait(120);
   };
 
   Battle.prototype.showTotal = async function (side, num, sub) {
@@ -285,7 +330,7 @@
       this.lunge(atkFront, this.atkSide === 'L' ? 1 : -1, 60, 800),
       this.rollDice(this.atkSide)
     ]);
-    await this.showTotal(this.atkSide, e.atk.total, o.subAtk);
+    await this.resolveSide(this.atkSide, e.atk, o.subAtk);
     await this.wait(300);
 
     // 2) 방어 측: 방어 자세 + 주사위 굴림
@@ -293,7 +338,7 @@
       this.hop(defFront),
       this.rollDice(this.defSide)
     ]);
-    await this.showTotal(this.defSide, e.def.total, o.subDef);
+    await this.resolveSide(this.defSide, e.def, o.subDef);
     await this.wait(550);
 
     // 3) 승패 강조
@@ -361,10 +406,11 @@
     this.drawTotal('L'); this.drawTotal('R');
 
     // 떠오르는 글자
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 40px ' + this.font;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
     for (i = 0; i < this.floats.length; i++) {
       var f = this.floats[i];
-      c.globalAlpha = Math.max(0, 1 - f.age / 1100);
+      c.font = 'bold ' + (f.size || 40) + 'px ' + this.font;
+      c.globalAlpha = Math.max(0, 1 - f.age / (f.life || 1100));
       c.lineWidth = 8; c.strokeStyle = '#000'; c.strokeText(f.text, f.x, f.y);
       c.fillStyle = f.color; c.fillText(f.text, f.x, f.y);
     }
@@ -465,14 +511,14 @@
   Battle.prototype.drawTotal = function (side) {
     var t = this.tot[side]; if (!t) return;
     var c = this.ctx, cx = side === 'L' ? 250 : 550, cy = 78;
-    var s = Math.max(0.01, t.s);
+    var s = Math.max(0.01, t.s) * (1 + 0.16 * (t.pulse || 0));
     c.save(); c.translate(cx, cy); c.scale(s, s);
     var w = 190, h = 78;
     c.globalAlpha = t.win === false ? 0.55 : 1;
     c.fillStyle = '#fff8e6'; c.strokeStyle = t.win === true ? '#e0b030' : '#2b2118'; c.lineWidth = t.win === true ? 6 : 4;
     this.rr(c, -w / 2, -h / 2, w, h, 14); c.fill(); c.stroke();
     c.fillStyle = '#2b2118'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = 'bold 36px ' + this.font; c.fillText('= ' + t.num, 0, -11);
+    c.font = 'bold 36px ' + this.font; c.fillText('= ' + Math.round(t.num), 0, -11);
     c.font = '14px ' + this.font; c.fillText(t.sub || '', 0, 24, w - 12);
     // 승패 도장: 카드 오른쪽 아래에 WIN / LOSE 가 쾅 찍힌다
     if (t.win != null && t.st > 0) {
