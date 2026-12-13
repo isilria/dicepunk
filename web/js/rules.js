@@ -45,9 +45,9 @@
     if (!mapAttr) return 0;
     var a = hero.attr, B = C.ATTR_BONUS;
     if (C.TIME_ATTR) {                                                                   // 시간대 속성: 자기 시간대에 자기 역할 +B (상쇄 없음)
-      if (mapAttr === 'morning') return (kind === 'move' && a === 'pung') ? B : 0;
-      if (mapAttr === 'dusk')    return (kind === 'atk' && a === 'mu') ? B : 0;
-      if (mapAttr === 'night')   return ((kind === 'int' && a === 'chaek') || (kind === 'def' && a === 'seong')) ? B : 0;
+      if (mapAttr === 'morning') return (kind === 'move' && a === 'pung') ? C.TB_MOVE : 0;
+      if (mapAttr === 'dusk')    return (kind === 'atk' && a === 'mu') ? C.TB_ATK : 0;
+      if (mapAttr === 'night')   return ((kind === 'int' && a === 'chaek') ? C.TB_INT : 0) + ((kind === 'def' && a === 'seong') ? C.TB_DEF : 0);
       return 0;
     }
     if (kind === 'atk'  && a === 'mu')    { if (mapAttr === 'mu') return B;    if (mapAttr === 'chaek') return -B; }

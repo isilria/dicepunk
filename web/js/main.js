@@ -15,13 +15,13 @@
   var UI_ATTR = { mu: '#ff8576', seong: '#74b8ff', pung: '#c9a2ff', chaek: '#74e08c', none: '#d4d9e2' };
   var ROLE_KEYS = ['atk', 'int', 'def'], ROLE_NAMES = ['공격', '지원', '방어'];
   var ATTR_TEXT = {
-    mu: '노을에 공격 +2', chaek: '밤에 지원 +2',
-    seong: '밤에 방어 +2', pung: '아침에 이동 +2'
+    mu: '노을에 공격 +' + D.CFG.TB_ATK, chaek: '밤에 지원 +' + D.CFG.TB_INT,
+    seong: '밤에 방어 +' + D.CFG.TB_DEF, pung: '아침에 이동 +' + D.CFG.TB_MOVE
   };
   var TIME_INFO = {
-    morning: { name: '아침', icon: '<img class="tico" src="img/ui_time_morning.png" alt="">', color: '#ffc46b', text: '모든 이동 +1 · 아침 영웅 이동 +2' },
-    dusk:    { name: '노을', icon: '<img class="tico" src="img/ui_time_dusk.png" alt="">', color: '#ff9a7a', text: '모든 공격 +1 · 노을 영웅 공격 +2' },
-    night:   { name: '밤',   icon: '<img class="tico" src="img/ui_time_night.png" alt="">', color: '#9bb2ff', text: '순간이동 후보 -1 · 달 영웅 지원 +2 · 별 영웅 방어 +2' }
+    morning: { name: '아침', icon: '<img class="tico" src="img/ui_time_morning.png" alt="">', color: '#ffc46b', text: '모든 이동 +' + D.CFG.MORNING_MOVE + ' · 아침 영웅 이동 +' + D.CFG.TB_MOVE },
+    dusk:    { name: '노을', icon: '<img class="tico" src="img/ui_time_dusk.png" alt="">', color: '#ff9a7a', text: '모든 공격 +' + D.CFG.DUSK_ATK + ' · 노을 영웅 공격 +' + D.CFG.TB_ATK },
+    night:   { name: '밤',   icon: '<img class="tico" src="img/ui_time_night.png" alt="">', color: '#9bb2ff', text: '순간이동 후보 -' + D.CFG.NIGHT_TELE_MINUS + ' · 달 영웅 지원 +' + D.CFG.TB_INT + ' · 별 영웅 방어 +' + D.CFG.TB_DEF }
   };
 
   var FAC_IMG = { '피지컬': 'fac_physical', '넷러너': 'fac_netrunner', '덱커': 'fac_decker' }, TIER_IMG = { '밸류어블 체스맨': 'tier_valuable', '노멀 체스맨': 'tier_normal', '베이직 체스맨': 'tier_basic' };

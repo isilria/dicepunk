@@ -17,7 +17,7 @@
     DECK_SUP: 0,           // 덱커가 지원일 때 공격·방어 보조 양쪽에 더해지는 값
     PARCEL_STEPS: 3,
     CLIFF_BACK: 10,
-    ATTR_BONUS: 2,         // 속성 깃발 효과 크기
+    ATTR_BONUS: 2, TB_MOVE: 1, TB_ATK: 1, TB_INT: 4, TB_DEF: 4,         // 속성 깃발 효과 크기
     TURN_CAP: 400          // 시뮬레이션 무한루프 방지
   };
 
