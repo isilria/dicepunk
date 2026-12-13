@@ -841,3 +841,7 @@ grant select, insert on chat to anon;
 - 이름 변경: index.html(title/h1/앱 제목), sw.js 주석, MainForm.cs 창 제목·경고창, DicePunk.csproj AssemblyTitle. 저장소/로컬 저장 키(dicepunk_*)는 호환을 위해 그대로 둠.
 - 새 로고 `web/img/title_logo.png`(1270×617): 주령구(깎은 정팔면체 14면체) + '주령구의 속사정'(춤추는사람들) + JURYEONGGU. 제작 스크립트는 인계 시 /tmp에 있었음(필요하면 다시 만듦).
 - 영웅 조정(나무위키 노멀/벨류어블 체스맨 표와 대조): 비용 도아 4→5, 하린 7→8, 나비 7→8, 파라솔 6→5, 최방패 6→5, 다온 7→6, 포트 9→8(등급은 비용으로 자동 결정). 능력치 막심 방어 2→3, 세영 공격 1→2, 오니 방어 2→3.
+
+## v0.54.1 — 영문 부제 / 앱 아이콘
+- 로고 부제를 'ROLL OF COPYRIGHT ISSUES'로 변경(사용자 농담 겸 영문명).
+- 앱 아이콘을 주령구 그림으로 교체: web/img/app_icon.png, web/pwa/icon-*.png(maskable은 안전영역 56%), DicePunk.ico(윈도우 exe·창 아이콘, 16~256 멀티사이즈). manifest 이름도 '주령구의 속사정'.

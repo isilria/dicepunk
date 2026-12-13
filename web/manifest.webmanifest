@@ -1,6 +1,6 @@
 {
-  "name": "다이스펑크 DICEPUNK",
-  "short_name": "다이스펑크",
+  "name": "주령구의 속사정",
+  "short_name": "주령구의 속사정",
   "description": "친구들과 즐기는 사이버펑크 주사위 보드게임",
   "start_url": "./index.html",
   "scope": "./",
