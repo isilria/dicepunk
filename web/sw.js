@@ -1,6 +1,6 @@
 /* 주령구의 속사정 서비스워커: 한 번 불러온 파일을 저장해 두고(그림·소리는 처음 쓸 때 저장) 오프라인에서도 켜진다.
    코드(html/js/css)는 인터넷이 되면 항상 최신을 받고, 안 되면 저장본을 쓴다. 서버(Supabase) 요청과 소리 파일은 건드리지 않는다. */
-var VER = 'dp-v0.55.2';
+var VER = 'dp-v0.55.3';
 var SHELL = ['./', './index.html', './css/style.css', './manifest.webmanifest', './pwa/icon-192.png', './pwa/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VER).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
