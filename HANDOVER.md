@@ -905,3 +905,10 @@ grant select, insert on chat to anon;
 - 구라자드(id `pomi2`): 원작 셰라자드 기준. 컵(chaek) / 이동2 공격1 방어2 지력5 / 팀지력+ → `bonus +3`(다음 전투 판정 +3, 근사 구현) / 비용 8 / 넷러너. 시뮬 0.94(약간 약함 — 필요 시 비용 하향).
 - 에셋은 `hero_pomi2|pomi3_{battle,chip,chip_walk,portrait}.png`, `poster_pomi2|pomi3.jpg`. chip_walk 두 개는 assets.js에서 프리로드.
 - 속성 타일 외주 의뢰서(Juryeonggu_attribute_tiles_request.xlsx)를 발송함. 납품되면 `tile_blk_attr.png`(8칸)·`tile_flag_*`(96×64, 2프레임으로 변경 예정, render.js 수정 필요)·`attr_*.png` 반영.
+
+## v0.58.0 — 타일 전면 교체(동글동글 톤) + 속성 칸
+- 새 톤의 칸 블록으로 교체: `tile_blk_<city>.png`(12칸) / `tile_blk_<city>_fx.png`(11칸), 5도시. 발자국(폭168, 좌우12/위6/아래17)은 기존과 동일.
+- 속성 칸: `tile_blk_attr.png`(192×136×8칸: 0~3 소드/컵/완드/디스크 평상시, 4~7 활성). dio.js `drawTile`에서 flag 칸이면 이 시트를 쓰고, 맵 속성과 같으면 +4칸. 칸 위에 `tile_flag_<attr>.png`(96×64=48×64×2프레임)가 둥실 떠 있음(dio.js, 58×77로 그림). render.js 구형 경로도 2프레임 대응.
+- 효과: 속성 칸 밟기 `fx_tile_flag_<attr>.png`(FXS `flag_<attr>`), 속성 변경 `fx_attr_change_<attr>.png`(FXS `attrchg_<attr>`, 파일명은 render.js `fxFile`로 변환). main.js `case 'attr'`에서 둘 다 재생.
+- 속성 아이콘 `attr_*.png` 둥근 배지로 교체(5종), `tile_hex_active/fx_attr_match/fx_attr_active` 교체.
+- 남은 점: 도시별 블록 차이가 거의 없음, 암살자/터렛/출구 문양 모호(보완 요청 예정). 구 `fx_tile_flag.png`는 미사용.

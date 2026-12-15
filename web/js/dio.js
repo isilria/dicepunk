@@ -65,7 +65,7 @@
     var c = cid(), f;
     if (c === 'seoul') f = ['bg_board_seoul_morning', 'bg_board_seoul_dusk', 'bg_board_seoul_night', 'fx_seoul_mist', 'fx_seoul_steam', 'fx_seoul_airship_a', 'fx_seoul_airship_b', 'tile_blk_seoul_brass', 'tile_blk_seoul_fx'];
     else f = ['bg_board_' + c + '_morning', 'bg_board_' + c + '_dusk', 'bg_board_' + c + '_night', 'fx_' + c + '_mist', 'fx_' + c + '_sky_a', 'fx_' + c + '_sky_b', 'fx_' + c + '_amb', 'tile_blk_' + c, 'tile_blk_' + c + '_fx'];
-    bnames().forEach(function (n) { f.push(bp() + n, bp() + n + '_lit'); });
+    f.push('tile_blk_attr'); bnames().forEach(function (n) { f.push(bp() + n, bp() + n + '_lit'); });
     return f;
   };
 
@@ -315,12 +315,18 @@
     ctx.globalAlpha = Dio.glowAlpha();
     ctx.drawImage(glow(i % 2 ? 'rgba(255,150,60,' : 'rgba(255,190,90,'), 0, 0, 140, 80, qx - 70, qy - 6, 140, 80);   // 타일 아래 은은한 불빛
     ctx.globalAlpha = 1;
-    var fc = FXC[type]; if (type === 'gang') fc = FXC['gang_' + tile.gk];
-    if (fc != null && fxs) ctx.drawImage(fxs, fc * 192, 0, 192, 136, Math.round(qx - 96 * TK), Math.round(qy - 52 * TK), 192 * TK, 136 * TK);   // 효과 칸: 그림이 새겨진 전용 블록
+    var ATI = { mu: 0, chaek: 1, seong: 2, pung: 3 }, asheet = (type === 'flag' && ATI[tile.attr] != null) ? tinted('tile_blk_attr', ph, TINT_T, 1) : null;
+    var fc = FXC[type]; if (type === 'gang') fc = FXC['gang_' + tile.gk]; if (asheet) fc = null;
+    if (asheet) ctx.drawImage(asheet, (ATI[tile.attr] + (v.mapAttr === tile.attr ? 4 : 0)) * 192, 0, 192, 136, Math.round(qx - 96 * TK), Math.round(qy - 52 * TK), 192 * TK, 136 * TK);   // 속성 칸: 속성 전용 블록(맵 속성과 같으면 활성 칸)
+    else if (fc != null && fxs) ctx.drawImage(fxs, fc * 192, 0, 192, 136, Math.round(qx - 96 * TK), Math.round(qy - 52 * TK), 192 * TK, 136 * TK);   // 효과 칸: 그림이 새겨진 전용 블록
     else ctx.drawImage(sheet, cell * 192, 0, 192, 136, Math.round(qx - 96 * TK), Math.round(qy - 52 * TK), 192 * TK, 136 * TK);
     if (type === 'gang') {                                          // 갱단은 위협이 보이게 작은 실루엣만 남긴다
       var gm = A.get('tile_p_gang_' + tile.gk);
       if (gm) { var gw = 128 * 0.42, gh = 80 * 0.42; ctx.globalAlpha = 0.95; ctx.drawImage(gm, 0, 0, 128, 80, Math.round(qx - gw / 2), Math.round(qy + 4 - gh), gw, gh); ctx.globalAlpha = 1; }
+    }
+    if (asheet) {                                                    // 칸 위에 둥실 떠 있는 속성 소품(2프레임)
+      var fp = A.get('tile_flag_' + tile.attr);
+      if (fp) { var bob = Math.round(Math.sin(now / 380 + i) * 2); ctx.drawImage(fp, (Math.floor(now / 380 + i) % 2) * 48, 0, 48, 64, Math.round(qx - 29), Math.round(qy + 8 - 77 + bob), 58, 77); }
     }
     if (type === 'special') {
       var sp = A.get('tile_p_' + D.MAPID + '_special');

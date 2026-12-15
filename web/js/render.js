@@ -188,12 +188,13 @@
   var HX = 64, HY = 60, FACE = 24;        // 화면에서의 타일 크기(2배), 윗면 높이
   // 밟기 효과(fx_tile_<이름>.png): [프레임 폭, 높이, 프레임 수, 프레임당 ms]
   var FXS = { land: [64, 48, 5, 70], supply: [96, 112, 6, 90], drum: [128, 96, 6, 90], parcel: [128, 64, 6, 70], ambush: [96, 112, 6, 90], cliff: [128, 128, 8, 80],
-    warp: [96, 112, 12, 70], event: [96, 112, 6, 90], flag: [128, 96, 6, 90], mob: [112, 96, 6, 90], boss: [144, 112, 8, 90], treasure: [96, 112, 8, 90],
+    warp: [96, 112, 12, 70], event: [96, 112, 6, 90], flag: [128, 96, 6, 90], flag_mu: [128, 96, 6, 90], flag_chaek: [128, 96, 6, 90], flag_seong: [128, 96, 6, 90], flag_pung: [128, 96, 6, 90], attrchg_mu: [192, 192, 6, 90], attrchg_chaek: [192, 192, 6, 90], attrchg_seong: [192, 192, 6, 90], attrchg_pung: [192, 192, 6, 90], mob: [112, 96, 6, 90], boss: [144, 112, 8, 90], treasure: [96, 112, 8, 90],
     goal: [160, 128, 8, 100], trap_set: [96, 96, 8, 80], trap_hit: [96, 96, 8, 80], trap_end: [96, 96, 6, 90], vehicle_get: [96, 96, 8, 90], teleport_out: [96, 96, 8, 80], teleport_in: [96, 96, 8, 80], start: [96, 112, 8, 90], exit: [96, 112, 6, 90], visited: [64, 48, 4, 90],
     clover: [96, 112, 6, 90], spade: [96, 112, 6, 90], bless: [96, 112, 6, 90], curse: [96, 112, 6, 90], arena: [128, 96, 6, 90], seoul_special: [96, 96, 8, 90], tokyo_special: [96, 96, 8, 90], singapore_special: [96, 96, 8, 90], newyork_special: [96, 96, 8, 90], prague_special: [96, 96, 8, 90] };
   // 칸 번호 i의 '밟기 효과'를 재생한다. name은 FXS의 이름, opt.from/count로 프레임 일부만(전송의 출발/도착), opt.color로 흰색 효과에 색을 입힘
+  function fxFile(n) { return n.indexOf('attrchg_') === 0 ? 'fx_attr_change_' + n.slice(8) : 'fx_tile_' + n; }
   Board.prototype.tileFx = function (name, tile, opt) {
-    var d = FXS[name]; if (!d || !G.Assets.get('fx_tile_' + name)) return;
+    var d = FXS[name]; if (!d || !G.Assets.get(fxFile(name))) return;
     opt = opt || {};
     var f0 = opt.from || 0, cnt = opt.count || (d[2] - f0);
     this.tfx = this.tfx || [];
@@ -202,7 +203,7 @@
   Board.prototype.drawTileFx = function (ctx) {
     if (!this.tfx) return;
     for (var i = 0; i < this.tfx.length; i++) {
-      var f = this.tfx[i], d = FXS[f.name], im = G.Assets.get('fx_tile_' + f.name);
+      var f = this.tfx[i], d = FXS[f.name], im = G.Assets.get(fxFile(f.name));
       if (!im || f.age < 0) continue;
       var fi = Math.floor(f.age / d[3]); if (fi >= f.cnt) continue;
       var p = tileXY(f.tile), src = im;
@@ -298,7 +299,7 @@
       }
     } else if (type === 'flag') {
       var fim = A.get('tile_flag_' + tile.attr);
-      if (fim) ctx.drawImage(fim, 0, 0, fim.width, fim.height, Math.round(p.x - fim.width / 2), Math.round(p.y + 16 - fim.height), fim.width, fim.height);
+      if (fim) { var fw0 = fim.width >= 96 ? 48 : fim.width; ctx.drawImage(fim, (fl % 2) * (fim.width > fw0 ? fw0 : 0), 0, fw0, fim.height, Math.round(p.x - fw0 / 2), Math.round(p.y + 16 - fim.height), fw0, fim.height); }
     }
     // 몹 등급: 글자 대신 점 개수(C=1, B=2, S=3 + 왕관)
     if ((type === 'mob' || type === 'boss') && v.mobs[tile.i]) {

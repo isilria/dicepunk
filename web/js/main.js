@@ -649,7 +649,7 @@
       }
       case 'attr':
         view.mapAttr = e.attr; refresh();
-        if (e.tile != null) board.tileFx('flag', e.tile); G.Sfx.play('flag');
+        if (e.tile != null) { board.tileFx('flag_' + e.attr, e.tile); board.tileFx('attrchg_' + e.attr, e.tile, { delay: 200 }); } G.Sfx.play('flag');
         addLog('맵 속성이 ' + D.ATTRS[e.attr].sym + ' ' + D.ATTRS[e.attr].name + '(으)로 바뀜', 'sys');
         await balloon('<div class="bt" style="color:#8a1f12">맵 속성 변경 ' + D.ATTRS[e.attr].sym + ' ' + D.ATTRS[e.attr].name + '</div><div class="sub">' + ATTR_TEXT[e.attr] + '</div>', 1500);
         break;
