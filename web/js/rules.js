@@ -1000,7 +1000,8 @@
         return;
       }
       if (k2 === 'tele') {
-        var rear = usableStacks(p).slice().sort(function (a, b) { return D.PROG[a.pos] - D.PROG[b.pos]; })[0], kk = Math.min(3, rear.heroes.length), gp = D.PROG[D.GOAL];
+        var rear = usableStacks(p).slice().sort(function (a, b) { return D.PROG[a.pos] - D.PROG[b.pos]; })[0], kk = rear ? Math.min(3, rear.heroes.length) : 0, gp = D.PROG[D.GOAL];
+        if (!rear) return;
         var okT = kk === 1 ? D.PROG[rear.pos] < gp * 0.22 : D.PROG[rear.pos] < gp * kk / (kk + 1) - 6;
         if (okT && D.MAP[rear.pos].blk < 0 && !stuckOf(rear)) { var e5 = useAbility(S, who, hid2); if (e5) { ev.push.apply(ev, e5); st = rear; } }
         return;

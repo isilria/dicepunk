@@ -912,3 +912,9 @@ grant select, insert on chat to anon;
 - 효과: 속성 칸 밟기 `fx_tile_flag_<attr>.png`(FXS `flag_<attr>`), 속성 변경 `fx_attr_change_<attr>.png`(FXS `attrchg_<attr>`, 파일명은 render.js `fxFile`로 변환). main.js `case 'attr'`에서 둘 다 재생.
 - 속성 아이콘 `attr_*.png` 둥근 배지로 교체(5종), `tile_hex_active/fx_attr_match/fx_attr_active` 교체.
 - 남은 점: 도시별 블록 차이가 거의 없음, 암살자/터렛/출구 문양 모호(보완 요청 예정). 구 `fx_tile_flag.png`는 미사용.
+
+## v0.59.0 — 구라 시리즈 신캐 14종 완성 (영웅 49명)
+- 추가: 구파랑(pomi4) 구리스티앙(pomi5) 구미안(pomi6) 구몬트(pomi7) 꾸가면(pomi8) 꾸지슈카(pomi9) 꾸태자(pomi10) 꾸안(pomi11, 원작 죠안=디스크 이동A) 꾸슈레이(pomi12) 꾸이델룬(pomi13) 꾸블라(pomi14). 기존 구라딘(pomi)·구라모드(pomi3)·구라자드(pomi2)와 합쳐 14종. 에셋 `hero_pomi*_{battle,chip,chip_walk,portrait}.png`·`poster_pomi*.jpg`(서있는 큰 그림 `poster_*_stand.png`은 미사용이라 저장소 제외, 원본은 작업 폴더 보관).
+- 능력은 원작 설명이 없어 근사: FreeWarp=tele, ExWarp=이동+3칸, Peace/Keeper=후퇴 -3, Destroy=상대 -3, GS=공격 주사위 +2개, 공격 A=공격 +2(2턴), 방어 A=방어 +2(2턴), 지력 A=지원 +3(2턴), 이동 A=이동 +2칸. 원작 효과를 알게 되면 data.js ABILITIES에서 교체.
+- 비용/소속은 임의 배정 후 herobal 시뮬(3000판)로 조정(평균 1.01, 진영 차이 ≤0.02).
+- 버그 수정: rules.js autoPlan의 tele 사용 시 usableStacks가 비어 있으면 크래시 → 가드 추가.

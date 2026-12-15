@@ -27,7 +27,7 @@
     'ui_item_card_frame', 'ui_buff_icons'].forEach(function (n) { FILES.push(n); });
   ['charm', 'ration', 'powder', 'shield', 'reroll', 'trap', 'twin', 'jet', 'coord', 'odd', 'even', 'rollback', 'swap', 'counter', 'format', 'truce', 'selfdestruct'].forEach(function (n) { FILES.push('ui_item_' + n); });
   ['mu', 'chaek', 'seong', 'pung'].forEach(function (k) { FILES.push('fx_tile_flag_' + k, 'fx_attr_change_' + k); });
-  FILES.push('hero_chungmu_chip_walk'); FILES.push('hero_pomi_chip_walk'); FILES.push('hero_pomi3_chip_walk'); FILES.push('hero_pomi2_chip_walk');   // 걷기 전용 6프레임(지금은 충무만. 다른 영웅은 기본 칩의 이동 프레임을 쓴다)
+  FILES.push('hero_chungmu_chip_walk'); FILES.push('hero_pomi_chip_walk'); FILES.push('hero_pomi3_chip_walk'); FILES.push('hero_pomi2_chip_walk'); for (var pi = 4; pi <= 14; pi++) FILES.push('hero_pomi' + pi + '_chip_walk');   // 걷기 전용 6프레임(지금은 충무만. 다른 영웅은 기본 칩의 이동 프레임을 쓴다)
   var img = {}, white = {};
 
   // 전투 시트 규격: 15프레임 [대기0-3 / 준비4 / 공격5-9 / 피격10-11 / 쓰러짐12-14] (+명장 승리15-16)

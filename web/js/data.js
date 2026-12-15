@@ -75,6 +75,17 @@
     { id: 'pomi', name: '구라딘', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 4, def: 3, int: 1 } },     // 원작 살라딘2: 소드 / 이동2 공격4 방어3 지력1 / 순간이동
     { id: 'pomi3', name: '구라모드', attr: 'pung', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 1, atk: 3, def: 2, int: 3 } },     // 원작 루칼드 베라모드: 디스크 / 이동1 공격3 방어2 지력3 / 이동 A
     { id: 'pomi2', name: '구라자드', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 2, atk: 1, def: 2, int: 5 } },     // 원작 셰라자드: 컵 / 이동2 공격1 방어2 지력5 / 팀지력+
+    { id: 'pomi4', name: '구파랑', attr: 'chaek', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 3, def: 3, int: 2 } },     // 원작 기파랑: 컵 / 지력 A / 167
+    { id: 'pomi5', name: '구리스티앙', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 3, def: 3, int: 2 } },     // 원작 크리스티앙: 소드 / FreeWarp / 187
+    { id: 'pomi6', name: '구미안', attr: 'chaek', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 4, int: 3 } },     // 원작 팬텀데미안: 컵 / Peace / 205
+    { id: 'pomi7', name: '구몬트', attr: 'seong', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 3, def: 4, int: 2 } },     // 원작 버몬트: 완드 / Keeper / 181
+    { id: 'pomi8', name: '꾸가면', attr: 'seong', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 1, atk: 4, def: 3, int: 2 } },     // 원작 철가면: 완드 / Destroy / 182
+    { id: 'pomi9', name: '꾸지슈카', attr: 'mu', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 2, atk: 2, def: 3, int: 1 } },     // 원작 얀 지슈카: 소드 / 공격 A / 151
+    { id: 'pomi10', name: '꾸태자', attr: 'none', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 5, def: 3, int: 2 } },     // 원작 흑태자: 논 / GS / 221
+    { id: 'pomi11', name: '꾸안', attr: 'pung', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 1, atk: 3, def: 3, int: 1 } },     // 원작 죠안: 디스크 / 이동 A / 150
+    { id: 'pomi12', name: '꾸슈레이', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 3, def: 2, int: 1 } },     // 원작 아슈레이: 소드 / 공격 A / 150
+    { id: 'pomi13', name: '꾸이델룬', attr: 'mu', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 2, atk: 4, def: 2, int: 3 } },     // 원작 하이델룬: 소드 / ExWarp / 205
+    { id: 'pomi14', name: '꾸블라', attr: 'seong', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 3, int: 3 } },     // 원작 엠블라: 완드 / 방어 A / 164
     { id: 'd_bar', name: '수아', attr: 'pung', tier: '노멀 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 3, int: 3 } },
   ];
   var TYPES = {
@@ -86,7 +97,7 @@
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
-  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":5,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5,"pomi":11,"pomi3":9,"pomi2":8};
+  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":5,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5,"pomi":11,"pomi3":9,"pomi2":6,"pomi4":7,"pomi5":10,"pomi6":10,"pomi7":8,"pomi8":8,"pomi9":4,"pomi10":12,"pomi11":6,"pomi12":6,"pomi13":12,"pomi14":5};
   HEROES.forEach(function (h) {
     h.cost = COST[h.id] || 6;
     h.tier = h.cost >= 9 ? '밸류어블 체스맨' : h.cost >= 6 ? '노멀 체스맨' : '베이직 체스맨';      // 등급 표시는 비용에서 정한다
@@ -144,6 +155,17 @@
     uiyongdae: { name: '쇠파이프 휘두르기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
     sudodan: { name: '곤봉 내려치기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
     gyeongbidae: { name: '전기 창 찌르기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
+    pomi4: { name: '지력 증폭', short: '지원 +3 (2턴)', desc: '2턴 동안 지원 보조값 +3', fx: { k: 'buffInt', n: 3, t: 2 } },
+    pomi5: { name: '자유 워프', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
+    pomi6: { name: '평화 협정', short: '후퇴 -3', desc: '다음 전투에서 지면 후퇴가 3칸 줄어든다', fx: { k: 'guard', n: 3 } },
+    pomi7: { name: '수호 태세', short: '후퇴 -3', desc: '다음 전투에서 지면 후퇴가 3칸 줄어든다', fx: { k: 'guard', n: 3 } },
+    pomi8: { name: '파쇄 일격', short: '상대 -3', desc: '다음 전투 상대 합계 -3', fx: { k: 'foe', n: 3 } },
+    pomi9: { name: '공격 증폭', short: '공격 +2 (2턴)', desc: '2턴 동안 공격 +2', fx: { k: 'buffAtk', n: 2, t: 2 } },
+    pomi10: { name: '그랜드 슬램', short: '공격 +2개', desc: '다음 공격 때 주사위가 2개 더 굴러간다', fx: { k: 'atkDie', n: 2 } },
+    pomi11: { name: '질주 보조', short: '이동 +2칸', desc: '이번 이동 +2칸', fx: { k: 'move', n: 2 } },
+    pomi12: { name: '공격 증폭', short: '공격 +2 (2턴)', desc: '2턴 동안 공격 +2', fx: { k: 'buffAtk', n: 2, t: 2 } },
+    pomi13: { name: '확장 워프', short: '이동 +3칸', desc: '이번 이동 +3칸', fx: { k: 'move', n: 3 } },
+    pomi14: { name: '방어 증폭', short: '방어 +2 (2턴)', desc: '2턴 동안 방어 +2', fx: { k: 'buffDef', n: 2, t: 2 } },
     pomi2: { name: '팀 지력 증폭', short: '판정 +3', desc: '다음 전투 판정(공격이든 방어든) 합계 +3 (팀 지력 강화)', fx: { k: 'bonus', n: 3 } },
     pomi3: { name: '질주 보조', short: '이동 +2칸', desc: '이번 이동 +2칸', fx: { k: 'move', n: 2 } },
     pomi: { name: '순간이동', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
@@ -202,6 +224,17 @@
   var DESC = {
     "guigapho": "사람이 아닌 해상 장갑 드론. 소품: 돔 위 안테나, 측면 포구",
     "samyeong": "삭발한 승려형 전신 군용 외골격. 소품: 염주 케이블, 합장한 손",
+    "pomi4": "흰 포메라니안 검객. 소품: 붉은 스카프",
+    "pomi5": "흰 코트에 붉은 스카프, 쌍권총을 찬 포메라니안",
+    "pomi6": "긴 검은 머리와 십자가, 검은 검을 든 포메라니안",
+    "pomi7": "금발 단발에 레이피어를 든 흰 제복의 포메라니안",
+    "pomi8": "금빛 깃털 가면과 긴 검은 머리의 포메라니안",
+    "pomi9": "붉은 빛이 도는 포니테일, 분홍 빛 검을 휘두르는 포메라니안",
+    "pomi10": "뿔 투구와 검은 갑옷, 대검을 든 포메라니안",
+    "pomi11": "붉은 드레스에 금빛 검, 주황 곱슬머리 포메라니안",
+    "pomi12": "은발에 긴 코트, 어두운 쌍검을 든 포메라니안",
+    "pomi13": "갈색 머리에 붕대 코트, 쌍권총을 든 포메라니안",
+    "pomi14": "안경에 흰 가운, 갈색 원피스의 포메라니안 박사",
     "pomi2": "검은 긴 머리에 흰 원피스를 입은 포메라니안 이야기꾼. 소품: 검은 스카프, 손목 붕대",
     "pomi3": "긴 은발의 흰 포메라니안 해커. 소품: 보랏빛 데이터 꼬리, 보라 네온 장식",
     "pomi": "가지 모양 검을 멘 흰 포메라니안 용병. 소품: 형광 연두 목도리, 나뭇가지 검",
