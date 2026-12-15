@@ -73,6 +73,8 @@
     { id: 'd_guard', name: '다온', attr: 'seong', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 1, def: 4, int: 2 } },
     { id: 'd_mech', name: '도아', attr: 'none', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 3, int: 3 } },
     { id: 'pomi', name: '구라딘', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 4, def: 3, int: 1 } },     // 원작 살라딘2: 소드 / 이동2 공격4 방어3 지력1 / 순간이동
+    { id: 'pomi3', name: '구라모드', attr: 'pung', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 1, atk: 3, def: 2, int: 3 } },     // 원작 루칼드 베라모드: 디스크 / 이동1 공격3 방어2 지력3 / 이동 A
+    { id: 'pomi2', name: '구라자드', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 2, atk: 1, def: 2, int: 5 } },     // 원작 셰라자드: 컵 / 이동2 공격1 방어2 지력5 / 팀지력+
     { id: 'd_bar', name: '수아', attr: 'pung', tier: '노멀 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 3, int: 3 } },
   ];
   var TYPES = {
@@ -84,7 +86,7 @@
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
-  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":5,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5,"pomi":11};
+  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":5,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5,"pomi":11,"pomi3":9,"pomi2":8};
   HEROES.forEach(function (h) {
     h.cost = COST[h.id] || 6;
     h.tier = h.cost >= 9 ? '밸류어블 체스맨' : h.cost >= 6 ? '노멀 체스맨' : '베이직 체스맨';      // 등급 표시는 비용에서 정한다
@@ -142,6 +144,8 @@
     uiyongdae: { name: '쇠파이프 휘두르기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
     sudodan: { name: '곤봉 내려치기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
     gyeongbidae: { name: '전기 창 찌르기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
+    pomi2: { name: '팀 지력 증폭', short: '판정 +3', desc: '다음 전투 판정(공격이든 방어든) 합계 +3 (팀 지력 강화)', fx: { k: 'bonus', n: 3 } },
+    pomi3: { name: '질주 보조', short: '이동 +2칸', desc: '이번 이동 +2칸', fx: { k: 'move', n: 2 } },
     pomi: { name: '순간이동', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
     runner: { name: '지름길 배달', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
     ghostproc: { name: '유령 이동', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
@@ -198,6 +202,8 @@
   var DESC = {
     "guigapho": "사람이 아닌 해상 장갑 드론. 소품: 돔 위 안테나, 측면 포구",
     "samyeong": "삭발한 승려형 전신 군용 외골격. 소품: 염주 케이블, 합장한 손",
+    "pomi2": "검은 긴 머리에 흰 원피스를 입은 포메라니안 이야기꾼. 소품: 검은 스카프, 손목 붕대",
+    "pomi3": "긴 은발의 흰 포메라니안 해커. 소품: 보랏빛 데이터 꼬리, 보라 네온 장식",
     "pomi": "가지 모양 검을 멘 흰 포메라니안 용병. 소품: 형광 연두 목도리, 나뭇가지 검",
     "chungmu": "제독 코트풍 중갑. 소품: 지휘봉 형 데이터 로드",
     "jingbi": "마르고 키 큰 학자형. 소품: 떠 있는 홀로 책",

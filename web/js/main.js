@@ -186,7 +186,7 @@
 
   // ───────── 파티 선택 ─────────
   var fTier = '전체', fAttr = '전체', fType = '전체';
-  var POSTERS = {}; D.HEROES.forEach(function (h) { POSTERS[h.id] = 1; });      // 35명 모두 포스터가 있다
+  var POSTERS = {}; D.HEROES.forEach(function (h) { POSTERS[h.id] = 1; });      // 모든 영웅이 포스터가 있다
   function moveText(h) { return h.stats.move === 2 ? '이동 4면×2' : '이동 6면×1'; }
 
   // 영웅 카드에 마우스를 올리면 뜨는 풍선(간단 설명 + 고유 능력)

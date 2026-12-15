@@ -899,3 +899,9 @@ grant select, insert on chat to anon;
 - 속성은 원작 5종. 코드 이름은 그대로, 화면 이름만 변경: mu=소드(공격) / chaek=컵(지력) / seong=완드(방어) / pung=디스크(이동) / none=논. 깃발 칸을 밟으면 맵 속성이 바뀌고, 맵 속성이 X면 X 영웅 자기 역할 +2, 대립(소드↔컵, 완드↔디스크) 영웅 -2 (`ATTR_BONUS`, rules.js `attrBonus`의 기존 레거시 경로).
 - main.js `ATTR_TEXT`를 위 효과 설명으로 교체. rules.js 턴 시작의 phase 이벤트는 TIME_ON일 때만 발생.
 - 신캐 **구라딘**(id `pomi`): 원작 살라딘2 기준 소드 / 이동2 공격4 방어3 지력1 / 능력 순간이동(`tele`) / 비용 11 / 피지컬. 에셋 5종 `hero_pomi_*`, `poster_pomi.jpg` 추가, `hero_pomi_chip_walk` 프리로드. 밸런스 시뮬 상대 승률 1.10(상위권).
+
+## v0.57.1 — 신캐 구라모드·구라자드 추가
+- 구라모드(id `pomi3`): 원작 루칼드 베라모드 기준. 디스크(pung) / 이동1 공격3 방어2 지력3 / 이동 A → `move +2칸` / 비용 9 / 넷러너. 밸런스 시뮬 1.02.
+- 구라자드(id `pomi2`): 원작 셰라자드 기준. 컵(chaek) / 이동2 공격1 방어2 지력5 / 팀지력+ → `bonus +3`(다음 전투 판정 +3, 근사 구현) / 비용 8 / 넷러너. 시뮬 0.94(약간 약함 — 필요 시 비용 하향).
+- 에셋은 `hero_pomi2|pomi3_{battle,chip,chip_walk,portrait}.png`, `poster_pomi2|pomi3.jpg`. chip_walk 두 개는 assets.js에서 프리로드.
+- 속성 타일 외주 의뢰서(Juryeonggu_attribute_tiles_request.xlsx)를 발송함. 납품되면 `tile_blk_attr.png`(8칸)·`tile_flag_*`(96×64, 2프레임으로 변경 예정, render.js 수정 필요)·`attr_*.png` 반영.
