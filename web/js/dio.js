@@ -226,7 +226,7 @@
     MG.LW = WW / 2; MG.LH = WH / 2; MG.SCALE = 2;
     return G.Assets.ensure(Dio.files()).then(function () {
       Dio.layout(); Dio.place();
-      Dio.layers = {}; Dio.phase = 'morning'; Dio.from = null;
+      Dio.layers = {}; Dio.phase = 'night'; Dio.from = null;
       Dio.layerOf('morning');
       setTimeout(function () { Dio.layerOf('dusk'); setTimeout(function () { Dio.layerOf('night'); }, 60); }, 80);
       Dio.ready = true;

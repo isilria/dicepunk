@@ -893,3 +893,9 @@ grant select, insert on chat to anon;
 - 외주 시안 5 + 2단계 12 적용(파일 이름·크기 동일, 코드 변경 없음): 도시별 특수 칸 소품 tile_p_{tokyo,singapore,newyork,prague,seoul}_special 5종 + 밟기 효과 fx_tile_*_special 5종, 도착(tile_p_goal)·보물(tile_p_treasure)·비밀(tile_p_secret)·출발(tile_p_start) 소품, 효과 fx_tile_goal/start/treasure.
 - 알려진 점: 뉴욕 맨홀 소품은 납작해서 다른 소품보다 눈에 덜 띔. 밟기 효과는 링+입자 정도로 단순.
 - 남은 옛 스타일: 영웅 캐릭터, 타이틀 배경.
+
+## v0.57.0 — 속성 원작식 복귀 + 신캐 구라딘
+- 시간대(아침/노을/밤) 시스템 끔: `CFG.TIME_ON=false, TIME_ATTR=false`. 코드는 남겨 두었고 플래그로만 꺼져 있다. 보드 배경은 항상 `night`(dio.js 초기값, menubg.js).
+- 속성은 원작 5종. 코드 이름은 그대로, 화면 이름만 변경: mu=소드(공격) / chaek=컵(지력) / seong=완드(방어) / pung=디스크(이동) / none=논. 깃발 칸을 밟으면 맵 속성이 바뀌고, 맵 속성이 X면 X 영웅 자기 역할 +2, 대립(소드↔컵, 완드↔디스크) 영웅 -2 (`ATTR_BONUS`, rules.js `attrBonus`의 기존 레거시 경로).
+- main.js `ATTR_TEXT`를 위 효과 설명으로 교체. rules.js 턴 시작의 phase 이벤트는 TIME_ON일 때만 발생.
+- 신캐 **구라딘**(id `pomi`): 원작 살라딘2 기준 소드 / 이동2 공격4 방어3 지력1 / 능력 순간이동(`tele`) / 비용 11 / 피지컬. 에셋 5종 `hero_pomi_*`, `poster_pomi.jpg` 추가, `hero_pomi_chip_walk` 프리로드. 밸런스 시뮬 상대 승률 1.10(상위권).

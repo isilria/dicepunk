@@ -14,10 +14,15 @@
   function na(f) { var r = []; for (var i = 0; i < 4; i++) r.push(f(i)); return r; }
   var UI_ATTR = { mu: '#ff8576', seong: '#74b8ff', pung: '#c9a2ff', chaek: '#74e08c', none: '#d4d9e2' };
   var ROLE_KEYS = ['atk', 'int', 'def'], ROLE_NAMES = ['공격', '지원', '방어'];
-  var ATTR_TEXT = {
-    mu: '노을에 공격 +' + D.CFG.TB_ATK, chaek: '밤에 지원 +' + D.CFG.TB_INT,
-    seong: '밤에 방어 +' + D.CFG.TB_DEF, pung: '아침에 이동 +' + D.CFG.TB_MOVE
-  };
+  var ATTR_TEXT = (function () {
+    var b = D.CFG.ATTR_BONUS;
+    return {
+      mu: '소드 영웅 공격 +' + b + ' · 컵 영웅 지원 -' + b, chaek: '컵 영웅 지원 +' + b + ' · 소드 영웅 공격 -' + b,
+      seong: '완드 영웅 방어 +' + b + ' · 디스크 영웅 이동 -' + b, pung: '디스크 영웅 이동 +' + b + ' · 완드 영웅 방어 -' + b,
+      none: '논 속성은 보정이 없습니다'
+    };
+  })();
+
   var TIME_INFO = {
     morning: { name: '아침', icon: '<img class="tico" src="img/ui_time_morning.png" alt="">', color: '#ffc46b', text: '모든 이동 +' + D.CFG.MORNING_MOVE + ' · 아침 영웅 이동 +' + D.CFG.TB_MOVE },
     dusk:    { name: '노을', icon: '<img class="tico" src="img/ui_time_dusk.png" alt="">', color: '#ff9a7a', text: '모든 공격 +' + D.CFG.DUSK_ATK + ' · 노을 영웅 공격 +' + D.CFG.TB_ATK },

@@ -141,11 +141,11 @@
     while (MB.on && tok === run) {
       var seed = (Date.now() & 0x7fffffff) || 1, B = D.CFG.BUDGET_DEFAULT;
       S = R.createGame(AIM.aiParty(R.mulberry32(seed ^ 0x1234567), B), AIM.aiParty(R.mulberry32(seed ^ 0x7654321), B), seed, [true, true]);
-      var rd0 = Math.floor(Math.random() * D.CFG.TIME_PERIOD); S.turnCount = rd0 * D.CFG.TIME_TURNS + 1;     // 시간대도 매번 다르게 시작
+      var rd0 = 0; if (D.CFG.TIME_ON) { rd0 = Math.floor(Math.random() * D.CFG.TIME_PERIOD); S.turnCount = rd0 * D.CFG.TIME_TURNS + 1; }     // 시간대도 매번 다르게 시작
       view = makeView(); lastTile = [0, 0];
       board.setView(view);
       board.cv.width = CW; board.cv.height = CH; board.zoom = ZOOM; board.follow = true; board.camInit = false;
-      if (G.Dio && G.Dio.on) { G.Dio.phase = D.CFG.TIME_PHASES[rd0 % D.CFG.TIME_PERIOD]; G.Dio.from = null; }
+      if (G.Dio && G.Dio.on) { G.Dio.phase = D.CFG.TIME_ON ? D.CFG.TIME_PHASES[rd0 % D.CFG.TIME_PERIOD] : 'night'; G.Dio.from = null; }
       var guard = 0;
       while (MB.on && tok === run && S.winner === null && guard++ < 400) {
         var ev = R.takeTurn(S);

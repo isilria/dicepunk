@@ -11,7 +11,7 @@
     HP_RESPAWN: 8,         // HP가 0이 되면 시작점으로 귀환해서 이 값으로 회복
     ROUT_DIFF: 7,          // 원작: 판정 차이가 이 값 이상이면 진 쪽은 시작점으로 귀환
     PUSH_CAP: 6,           // 전투 패배 시 최대 밀려나는 칸 수
-    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, RANDOM_TILES: true, DOUBLE_BONUS: 2, TRAP_TURNS: 3, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: true, TIME_ATTR: true, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
+    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, RANDOM_TILES: true, DOUBLE_BONUS: 2, TRAP_TURNS: 3, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: false, TIME_ATTR: false, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
     DRUM_BUFF: 2,
     NET_ATK_SUP: 4,        // 넷러너가 지원일 때 공격 보조에 더해지는 값
     DECK_SUP: 0,           // 덱커가 지원일 때 공격·방어 보조 양쪽에 더해지는 값
@@ -21,14 +21,17 @@
     TURN_CAP: 400          // 시뮬레이션 무한루프 방지
   };
 
-  // 속성 키(코드 이름은 그대로): mu(■ 화), seong(▲ 수), pung(◆ 풍·보라), chaek(● 목·초록), none(◇ 석)
+  // 속성: 원작 「주사위의 잔영」과 같은 5종. 코드 이름은 그대로 두고 화면 이름만 원작식으로 쓴다.
+  //  mu = 소드(SWORD, 공격) · chaek = 컵(CUP, 지력) · seong = 완드(WAND, 방어) · pung = 디스크(DISK, 이동) · none = 논(NONE)
+  //  맵 속성(깃발 칸)이 X일 때: X 영웅은 자기 역할 +2, 대립 속성 영웅은 -2 (소드↔컵, 완드↔디스크)
   var ATTRS = {
-    mu:    { sym: '■', name: '노을', color: '#c0392b' },
-    seong: { sym: '▲', name: '별', color: '#2e6fb7' },
-    pung:  { sym: '◆', name: '아침', color: '#d98a1f' },
-    chaek: { sym: '●', name: '달', color: '#5b6fc0' },
-    none:  { sym: '◇', name: '일반', color: '#8a8f9a' }     // 시간대 보정과 상관없는 영웅
+    mu:    { sym: '■', name: '소드', color: '#c0392b' },
+    seong: { sym: '▲', name: '완드', color: '#2e6fb7' },
+    pung:  { sym: '◆', name: '디스크', color: '#d98a1f' },
+    chaek: { sym: '●', name: '컵', color: '#5b6fc0' },
+    none:  { sym: '◇', name: '논', color: '#8a8f9a' }     // 속성 보정이 없는 영웅
   };
+
 
 
   // stats: move 이동(1=6면체 1개, 2=4면체 2개) / atk 공격 / def 방어 / int 지력 (주사위 개수 또는 보조값)
@@ -69,6 +72,7 @@
     { id: 'd_medic', name: '서희', attr: 'seong', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 3, int: 2 } },
     { id: 'd_guard', name: '다온', attr: 'seong', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 1, def: 4, int: 2 } },
     { id: 'd_mech', name: '도아', attr: 'none', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 3, int: 3 } },
+    { id: 'pomi', name: '구라딘', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 4, def: 3, int: 1 } },     // 원작 살라딘2: 소드 / 이동2 공격4 방어3 지력1 / 순간이동
     { id: 'd_bar', name: '수아', attr: 'pung', tier: '노멀 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 3, int: 3 } },
   ];
   var TYPES = {
@@ -80,7 +84,7 @@
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
-  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":5,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5};
+  var COST = {"chungmu":6,"jingbi":9,"hongui":10,"jilpung":8,"haengju":8,"jinju":5,"jedok":6,"gwisin":10,"gwiseok":10,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":8,"sudodan":2,"runner":5,"ghostproc":3,"f_brawler":8,"f_racer":8,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":6,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":5,"d_bar":5,"pomi":11};
   HEROES.forEach(function (h) {
     h.cost = COST[h.id] || 6;
     h.tier = h.cost >= 9 ? '밸류어블 체스맨' : h.cost >= 6 ? '노멀 체스맨' : '베이직 체스맨';      // 등급 표시는 비용에서 정한다
@@ -138,6 +142,7 @@
     uiyongdae: { name: '쇠파이프 휘두르기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
     sudodan: { name: '곤봉 내려치기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
     gyeongbidae: { name: '전기 창 찌르기', short: '판정 +1', desc: '다음 전투 판정(공격이든 방어든) 합계 +1', fx: { k: 'bonus', n: 1 } },
+    pomi: { name: '순간이동', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
     runner: { name: '지름길 배달', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
     ghostproc: { name: '유령 이동', short: '순간이동', desc: '혼자면 전 구간 무작위, 2명이면 2곳·3명이면 3곳 중 가장 앞선 곳으로 이동', fx: { k: 'tele', n: 0 } },
     f_brawler: { name: '의수 과부하', short: '공격 +2 (3턴)', desc: '3턴 동안 공격 판정 합계 +2', fx: { k: 'buffAtk', n: 2, t: 3 } },
@@ -193,6 +198,7 @@
   var DESC = {
     "guigapho": "사람이 아닌 해상 장갑 드론. 소품: 돔 위 안테나, 측면 포구",
     "samyeong": "삭발한 승려형 전신 군용 외골격. 소품: 염주 케이블, 합장한 손",
+    "pomi": "가지 모양 검을 멘 흰 포메라니안 용병. 소품: 형광 연두 목도리, 나뭇가지 검",
     "chungmu": "제독 코트풍 중갑. 소품: 지휘봉 형 데이터 로드",
     "jingbi": "마르고 키 큰 학자형. 소품: 떠 있는 홀로 책",
     "hongui": "붉은 롱코트(외골격 일체형), 두건과 고글. 소품: 단검형 칼 / 짧은 소형 총",

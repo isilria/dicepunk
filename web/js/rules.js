@@ -665,7 +665,7 @@
     S.turnCount++;
     if (S.turnCount > C.TURN_CAP) { S.winner = -1; ev.push({ t: 'draw' }); return ev; }
     ev.push({ t: 'turn', who: who });
-    var ph = phaseOf(S); if (ph !== S.phase) { S.phase = ph; ev.push({ t: 'phase', phase: ph }); }
+    var ph = phaseOf(S); if (C.TIME_ON && ph !== S.phase) { S.phase = ph; ev.push({ t: 'phase', phase: ph }); }
     if (C.TIME_ATTR) S.mapAttr = ph;
     if (oppGang(S, who, 'assassin')) {                                       // 사이버 암살단: 가장 앞선 말을 쉬게 한다
       var lead = null; usableStacks(me).forEach(function (s) { if (!lead || D.PROG[s.pos] > D.PROG[lead.pos]) lead = s; });
