@@ -930,3 +930,9 @@ grant select, insert on chat to anon;
 ## v0.60.1 — 구 시리즈만 출전
 - data.js: `ALL_HEROES`(전원) 중 id가 `pomi*`인 14명만 `HEROES`로 출전. 기존 캐릭터 35명은 `ARCHIVED_HEROES`에 보관(에셋·ABILITIES·COST·DESC 그대로). 복귀: `GU_ONLY=false`.
 - main.js NEWF 목록에 보관 영웅이 있어도 오류 없도록 filter(Boolean).
+
+## v0.61.0 — 등급·진영을 원작식으로 통합
+- 진영(피지컬/넷러너/덱커) 폐지: 지원 보너스·AI 파티 뽑기·카드/툴팁/필터 표시에서 제거(데이터의 fac 필드는 남아 있으나 쓰이지 않음).
+- 등급은 밸류어블/노멀 두 가지만. 비용으로 자동 정하던 로직 제거 → 영웅 데이터의 tier를 그대로 사용(현재 구 시리즈 14명 전원 밸류어블, 보류 15~30번은 노멀 예정).
+- 영웅 선택 카드: 큰 등급 띠 대신 초상화 왼쪽 위에 작은 V/N 방패 아이콘 + 속성 아이콘(tier_mini_v/n.png, css `.card .pbox .mini`).
+- 코스트 소폭 조정(꾸슈레이 7, 구파랑 6, 구리스티앙 7, 구미안 8).

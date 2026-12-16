@@ -94,8 +94,6 @@
   function supportOf(S, h, kind) {
     if (!h) return 0;
     var v = Math.floor(h.stats.int * C.INT_MUL + 0.5) + attrBonus(S.mapAttr, h, 'int');
-    if (h.fac === '넷러너' && kind === 'atk') v += D.CFG.NET_ATK_SUP;
-    else if (h.fac === '덱커') v += D.CFG.DECK_SUP;
     return Math.max(0, v);
   }
 

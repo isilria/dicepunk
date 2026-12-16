@@ -1183,3 +1183,7 @@ body { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) en
 #menu .mbtn.dim, #menu .mbtn.dim:hover { background: linear-gradient(90deg, rgba(12,18,38,.6), rgba(12,18,38,.4)); border-left-color: #556; }
 @media (max-height: 520px) { #menu .mbtn { height: 40px; font-size: 16px; } #menu .mnav { gap: 7px; } }
 #menu .mbtn em { order: -1; }
+
+/* 영웅 선택 카드: 등급(V/N)·속성 미니 아이콘 — 초상화를 가리지 않게 작게 */
+.card .pbox .mini { position: absolute; left: 4px; top: 4px; display: flex; gap: 2px; align-items: center; padding: 2px 3px; border-radius: 99px; background: rgba(6,8,18,.55); }
+.card .pbox .mini img { width: 18px; height: 18px; display: block; }

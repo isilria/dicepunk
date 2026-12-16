@@ -194,8 +194,8 @@
   var tipEl = null;
   function tipHtml(h) {
     var ab = D.ABILITIES[h.id], a = D.ATTRS[h.attr];
-    return '<h4><span style="color:' + UI_ATTR[h.attr] + '">' + aic(h.attr) + h.name + '</span><small><img class="fe" src="img/' + FAC_IMG[h.fac] + '.png" alt="">' + h.tier + ' · ' + h.fac + ' · ' + a.name + '</small></h4>' +
-      '<div class="tst">' + [['이동', h.stats.move === 2 ? '4면×2' : '6면×1'], ['공격', h.stats.atk], ['방어', h.stats.def], ['지원', h.stats.int]].map(function (s) { return '<span><i>' + s[0] + '</i><em>' + s[1] + '</em></span>'; }).join('') + '</div><p class="typ"><b>' + h.fac + '</b> ' + (D.TYPES[h.fac] ? D.TYPES[h.fac].desc : '') + '</p><p>' + (D.DESC[h.id] || '') + '</p><div class="abil"><b>' + ab.name + '</b><span>' + ab.desc + '</span><small>재사용 ' + D.CFG.ABILITY_CD + '턴</small></div>';
+    return '<h4><span style="color:' + UI_ATTR[h.attr] + '">' + aic(h.attr) + h.name + '</span><small>' + h.tier + ' · ' + a.name + '</small></h4>' +
+      '<div class="tst">' + [['이동', h.stats.move === 2 ? '4면×2' : '6면×1'], ['공격', h.stats.atk], ['방어', h.stats.def], ['지원', h.stats.int]].map(function (s) { return '<span><i>' + s[0] + '</i><em>' + s[1] + '</em></span>'; }).join('') + '</div><p>' + (D.DESC[h.id] || '') + '</p><div class="abil"><b>' + ab.name + '</b><span>' + ab.desc + '</span><small>재사용 ' + D.CFG.ABILITY_CD + '턴</small></div>';
   }
   // 창이 작으면 화면 전체를 비율대로 줄여서 잘리지 않게 한다(CSS zoom). 설명창 좌표는 화면(시각) 기준이라 zoom으로 나눠 쓴다.
   function UZ() { var z = parseFloat(document.documentElement.style.zoom); return z > 0 ? z : 1; }
@@ -280,7 +280,6 @@
     NEWF.map(function (id) { return D.HERO_BY_ID[id]; }).filter(Boolean).concat(D.HEROES.filter(function (h) { return NEWF.indexOf(h.id) < 0; })).forEach(function (h) {
       if (fTier !== '전체' && h.tier !== fTier) return;
       if (fAttr !== '전체' && h.attr !== fAttr) return;
-      if (fType !== '전체' && h.fac !== fType) return;
       var used = sel.indexOf(h.id) >= 0, a = D.ATTRS[h.attr], ab = D.ABILITIES[h.id];
       var blocked = !used && !!overFor(h), why = blocked ? overFor(h) : '';
       var c = document.createElement('div');
@@ -290,9 +289,8 @@
       im.src = POSTERS[h.id] ? 'img/poster_' + h.id + '.jpg' : 'img/hero_' + h.id + '_portrait.png';
       if (!POSTERS[h.id]) im.className = 'por';
       box.appendChild(im);
-      var tg = document.createElement('span'); tg.className = 'tier t' + D.TIER_NO[h.tier]; tg.innerHTML = '<img class="tb" src="img/' + TIER_IMG[h.tier] + '.png" alt="">' + D.TIER_SHORT[h.tier]; box.appendChild(tg);
+      var tg = document.createElement('span'); tg.className = 'mini'; tg.title = D.TIER_SHORT[h.tier] + ' · ' + D.ATTRS[h.attr].name; tg.innerHTML = '<img src="img/tier_mini_' + (h.tier === '밸류어블 체스맨' ? 'v' : 'n') + '.png" alt="' + D.TIER_SHORT[h.tier] + '"><img src="img/attr_' + h.attr + '.png" alt="">'; box.appendChild(tg);
       var cb = document.createElement('span'); cb.className = 'cost c' + (h.cost >= 9 ? 'h' : h.cost >= 6 ? 'm' : 'l'); cb.textContent = h.cost; box.appendChild(cb);
-      var fe = document.createElement('img'); fe.className = 'fac'; fe.src = 'img/' + FAC_IMG[h.fac] + '.png'; fe.alt = h.fac; fe.title = h.fac; box.appendChild(fe);
       c.appendChild(box);
       var b = document.createElement('b'); b.style.color = UI_ATTR[h.attr]; b.innerHTML = aic(h.attr) + h.name; c.appendChild(b);
       c.onmouseenter = function () { showTip(c, h); }; c.onmouseleave = function () { if (!touchPtr) hideTip(); };   // 터치에서는 설명이 눌러둔 채로 남게
@@ -310,12 +308,10 @@
       if (color) bt.style.setProperty('--fc', color);
       bt.onclick = function () { setf(); renderSelect(); }; fl.appendChild(bt);
     };
-    [['전체', '전체'], ['밸류어블 체스맨', '밸류어블'], ['노멀 체스맨', '노멀'], ['베이직 체스맨', '베이직']].forEach(function (t) { mk(t[1], fTier === t[0], function () { fTier = t[0]; }); });
+    [['전체', '전체'], ['밸류어블 체스맨', '밸류어블'], ['노멀 체스맨', '노멀']].forEach(function (t) { mk(t[1], fTier === t[0], function () { fTier = t[0]; }); });
     var sp = document.createElement('i'); sp.className = 'fsep'; fl.appendChild(sp);
     mk('전체', fAttr === '전체', function () { fAttr = '전체'; });
     ['mu', 'seong', 'pung', 'chaek', 'none'].forEach(function (k) { mk(aic(k) + D.ATTRS[k].name, fAttr === k, function () { fAttr = k; }, UI_ATTR[k]); });
-    var sp2 = document.createElement('i'); sp2.className = 'fsep'; fl.appendChild(sp2);
-    ['전체', '피지컬', '넷러너', '덱커'].forEach(function (k) { mk(k, fType === k, function () { fType = k; }); });
     if (!cards.children.length) cards.innerHTML = '<div class="empty">조건에 맞는 영웅이 없어요</div>';
     var full = sel.indexOf(null) < 0;
     $('btnStart').disabled = !full;

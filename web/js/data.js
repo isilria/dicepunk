@@ -74,7 +74,7 @@
     { id: 'd_mech', name: '도아', attr: 'none', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 3, int: 3 } },
     { id: 'pomi', name: '구라딘', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 4, def: 3, int: 1 } },     // 원작 살라딘2: 소드 / 이동2 공격4 방어3 지력1 / 순간이동
     { id: 'pomi3', name: '구라모드', attr: 'pung', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 1, atk: 3, def: 2, int: 3 } },     // 원작 루칼드 베라모드: 디스크 / 이동1 공격3 방어2 지력3 / 이동 A
-    { id: 'pomi2', name: '구라자드', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 2, atk: 1, def: 2, int: 5 } },     // 원작 셰라자드: 컵 / 이동2 공격1 방어2 지력5 / 팀지력+
+    { id: 'pomi2', name: '구라자드', attr: 'chaek', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 2, atk: 1, def: 2, int: 5 } },     // 원작 셰라자드: 컵 / 이동2 공격1 방어2 지력5 / 팀지력+
     { id: 'pomi4', name: '구파랑', attr: 'chaek', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 3, def: 3, int: 2 } },     // 원작 기파랑: 컵 / 지력 A / 167
     { id: 'pomi5', name: '구리스티앙', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 3, def: 3, int: 2 } },     // 원작 크리스티앙: 소드 / FreeWarp / 187
     { id: 'pomi6', name: '구미안', attr: 'chaek', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 4, int: 3 } },     // 원작 팬텀데미안: 컵 / Peace / 205
@@ -101,10 +101,10 @@
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
-  var COST = {"chungmu":6,"jingbi":9,"hongui":11,"jilpung":8,"haengju":7,"jinju":4,"jedok":8,"gwisin":10,"gwiseok":8,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":7,"sudodan":4,"runner":6,"ghostproc":3,"f_brawler":8,"f_racer":9,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":8,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":6,"d_bar":7,"pomi":11,"pomi3":9,"pomi2":6,"pomi4":7,"pomi5":8,"pomi6":9,"pomi7":8,"pomi8":8,"pomi9":4,"pomi10":13,"pomi11":8,"pomi12":6,"pomi13":13,"pomi14":5};
+  var COST = {"chungmu":6,"jingbi":9,"hongui":11,"jilpung":8,"haengju":7,"jinju":4,"jedok":8,"gwisin":10,"gwiseok":8,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":7,"sudodan":4,"runner":6,"ghostproc":3,"f_brawler":8,"f_racer":9,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":8,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":6,"d_bar":7,"pomi":11,"pomi3":9,"pomi2":6,"pomi4":6,"pomi5":7,"pomi6":8,"pomi7":8,"pomi8":8,"pomi9":4,"pomi10":13,"pomi11":8,"pomi12":7,"pomi13":13,"pomi14":5};
   HEROES.forEach(function (h) {
     h.cost = COST[h.id] || 6;
-    h.tier = h.cost >= 9 ? '밸류어블 체스맨' : h.cost >= 6 ? '노멀 체스맨' : '베이직 체스맨';      // 등급 표시는 비용에서 정한다
+    if (h.tier !== '밸류어블 체스맨') h.tier = '노멀 체스맨';      // 등급은 원작처럼 밸류어블/노멀 두 가지만(영웅 데이터에 직접 적는다)
   });
 
   // 영웅 고유 능력 (파티에 있으면 내 차례에 한 번 쓸 수 있고, 쓰면 CFG.ABILITY_CD 턴 뒤에 다시 쓴다)

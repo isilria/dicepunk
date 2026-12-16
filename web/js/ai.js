@@ -10,9 +10,9 @@
   }
 
   // 영웅 4명 중 3명을 무작위로 뽑고, 공격은 공격값이 높은 순, 방어는 방어값이 높은 순으로 배치
-  function supScore(h) { return h.stats.int + (h.fac === '넷러너' ? D.CFG.NET_ATK_SUP : h.fac === '덱커' ? D.CFG.DECK_SUP * 2 : 0); }
+  function supScore(h) { return h.stats.int; }
   function smartParty(rng) {                       // 3명을 뽑아 지원(보조값 최고) → 공격(공격력 높은 쪽) → 방어로 세운다
-    var pick = ['피지컬', '넷러너', '덱커'].map(function (f) { return shuffle(D.HEROES.filter(function (h) { return h.fac === f; }), rng)[0]; });   // 클래스마다 한 명씩
+    var pick = shuffle(D.HEROES, rng).slice(0, 3);
     pick.sort(function (a, b) { return supScore(b) - supScore(a); });
     var int = pick.shift();
     pick.sort(function (a, b) { return b.stats.atk - a.stats.atk; });
