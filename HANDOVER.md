@@ -918,3 +918,11 @@ grant select, insert on chat to anon;
 - 능력은 원작 설명이 없어 근사: FreeWarp=tele, ExWarp=이동+3칸, Peace/Keeper=후퇴 -3, Destroy=상대 -3, GS=공격 주사위 +2개, 공격 A=공격 +2(2턴), 방어 A=방어 +2(2턴), 지력 A=지원 +3(2턴), 이동 A=이동 +2칸. 원작 효과를 알게 되면 data.js ABILITIES에서 교체.
 - 비용/소속은 임의 배정 후 herobal 시뮬(3000판)로 조정(평균 1.01, 진영 차이 ≤0.02).
 - 버그 수정: rules.js autoPlan의 tele 사용 시 usableStacks가 비어 있으면 크래시 → 가드 추가.
+
+## v0.60.0 — 어빌리티 원작 목록 기준 개편
+- 원작 어빌리티 목록(나무위키) 기준으로 전 영웅 능력 재배정: 소드=공격, 완드=방어, 디스크=이동, 컵=지력 / 밸류어블=A, 노멀 능력치합 7↑=B, 6↓=C / 무속성 노멀·베이직=이동D.
+- 새 fx 종류(rules.js useAbility/sideRoll/takeTurn, autoPlan 자동사용 포함): dieA(공격 주사위 추가), dieD(방어 주사위 추가·상대 차례까지 유지), moveDie(팀 이동 주사위 추가), fixA(Destroy)/fixD(Block): 눈 합 `CFG.FIX_VAL`(14) 고정, gs: 공격 최소 12/방어 최소 9, free(ExWarp 6칸/FreeWarp 4칸 확정 이동), peace(휴전). 순간이동은 쓴 말 공/방 주사위 -1 영구(p.tpen). 능력별 쿨다운은 fx.cd(없으면 ABILITY_CD).
+- 단순화: 원작의 게이지 대신 쿨다운, 자유 워프는 최대칸 확정 이동, Keeper는 방어+3, 팀지력+는 buffInt(팀 전체), 눈 합 24/30/18은 이 게임 주사위 규모에 맞춰 14/12/9.
+- 구라 시리즈 배정: 구라딘 순간이동, 구라자드 팀지력+, 구라모드·꾸안 이동A, 구파랑 지력A, 구리스티앙 FreeWarp, 구미안 Peace, 구몬트 Keeper, 꾸가면 Destroy, 꾸지슈카·꾸슈레이 공격A, 꾸태자 GS, 꾸이델룬 ExWarp, 꾸블라 방어A.
+- 일부 코스트 재조정(herobal 3000판 std 0.07).
+- 보류 캐릭터 15~30 예정 능력: held_chars/pending_15_30.md 참고.

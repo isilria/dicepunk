@@ -117,7 +117,8 @@
   }
   var SKILL_FX = { atkDie: ['fx_use_dice', 'skill_dice'], defDie: ['fx_use_dice', 'skill_dice'], bonus: ['fx_use_bonus', 'skill_bonus'], adv: ['fx_use_adv', 'skill_adv'], foe: ['fx_use_foe', 'skill_foe'],
     guard: ['fx_use_guard', 'skill_guard'], move: ['fx_use_move', 'skill_move'], tele: ['fx_use_tele', 'skill_tele'], buffAtk: ['fx_use_bonus', 'skill_buff_atk'], buffDef: ['fx_use_guard', 'skill_buff_def'],
-    buffInt: ['fx_use_bonus', 'skill_buff_int'], moveBuff: ['fx_use_move', 'skill_buff_move'], charge: ['fx_use_charge', 'skill_charge'], ring: ['fx_use_ring', 'skill_ring'] };
+    buffInt: ['fx_use_bonus', 'skill_buff_int'], moveBuff: ['fx_use_move', 'skill_buff_move'], charge: ['fx_use_charge', 'skill_charge'], ring: ['fx_use_ring', 'skill_ring'],
+    dieA: ['fx_use_dice', 'skill_dice'], dieD: ['fx_use_dice', 'skill_dice'], moveDie: ['fx_use_move', 'skill_move'], fixA: ['fx_use_bonus', 'skill_buff_atk'], fixD: ['fx_use_guard', 'skill_buff_def'], gs: ['fx_use_bonus', 'skill_buff_atk'], free: ['fx_use_tele', 'skill_tele'], peace: ['fx_use_adv', 'skill_adv'] };
   function abilityFx(hid, who, ab) {
     var q = SKILL_FX[ab.fx.k]; if (!q) return;
     var st = view.stacks[who].filter(function (s) { return s.heroes.indexOf(hid) >= 0; })[0] || view.stacks[who][0];

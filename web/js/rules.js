@@ -103,12 +103,16 @@
   function sideRoll(S, player, st, kind, rng) {
     var main = kind === 'atk' ? atkHero(st) : defHero(st), intH = supHero(st);
     var fx = player.fx;
-    var n = (kind === 'atk' ? main.stats.atk + fx.atkDie : main.stats.def + fx.defDie) + (fx.twin || 0);
+    var n = (kind === 'atk' ? main.stats.atk + fx.atkDie + durN(player, 'dieA') : main.stats.def + fx.defDie + durN(player, 'dieD')) + (fx.twin || 0);
+    if (player.tpen && player.tpen[main.id]) n = Math.max(1, n - 1);       // 순간이동 후유증: 쓴 말은 공/방 주사위 1개 감소(게임 끝까지)
     var dice = roll(rng, n), advUsed = false;
     if (fx.adv) { var d2 = roll(rng, n); advUsed = true; if (sum(d2) > sum(dice)) dice = d2; }       // 학익진: 두 번 굴려 높은 쪽
     var extra = fx.nextBonus + fx.fightPlus, extraDie = kind === 'atk' ? fx.atkDie : 0;
     if (kind === 'atk') fx.atkDie = 0; else fx.defDie = 0;
     fx.nextBonus = 0; fx.fightPlus = 0; fx.adv = false; fx.twin = 0;
+    var gsOn = durOn(player, 'gs'), fixOn = durOn(player, kind === 'atk' ? 'fixA' : 'fixD');
+    if (fixOn) dice = [C.FIX_VAL];                                                  // Destroy/Block: 판정 눈 합 고정
+    else if (gsOn) { var gsv = kind === 'atk' ? C.GS_ATK : C.GS_DEF; if (sum(dice) < gsv) dice = [gsv]; }       // GS: 최소 눈 합 보장
     var cursed = false;
     if (player.curse && player.curse.t > 0 && sum(dice) % 2 === player.curse.par) { dice = dice.slice(3); cursed = true; }     // 바이러스: 눈 합의 홀짝이 맞으면 주사위 3개 무효
     var support = supportOf(S, intH, kind) + durN(player, 'int');
@@ -699,6 +703,8 @@
       var bias = me.fx.bias || 0; me.fx.bias = 0;
       var dice = rollMove(S.rng, kind, bias), advUsed = me.fx.moveAdv;
       if (advUsed) { var d2 = rollMove(S.rng, kind, bias); if (sum(d2) > sum(dice)) dice = d2; }    // 홍의장군: 두 번 굴려 높은 쪽
+      var mdn = durN(me, 'moveDie');
+      for (var mi = 0; mi < mdn; mi++) dice = dice.concat([1 + Math.floor(S.rng() * 6)]);       // 이동 주사위 추가(팀 전체)
       var bonus = moveBonus(S, st), charm = me.fx.moveBonus + durN(me, 'move');
       if (me.fx.jet) { charm += me.fx.jet - sum(dice); me.fx.jet = 0; }          // 제트 부스터: 이번 이동은 3~12칸으로 확정
       me.fx.moveAdv = false; me.fx.moveBonus = 0;
@@ -757,10 +763,19 @@
     else if (a.k === 'buffInt') p.dur.int = { n: a.n, t: a.t };
     else if (a.k === 'moveBuff') p.dur.move = { n: a.n, t: a.t };
     else if (a.k === 'charge') p.dur.charge = { n: 1, t: a.t };
+    else if (a.k === 'dieA') p.dur.dieA = { n: a.n, t: a.t };
+    else if (a.k === 'dieD') p.dur.dieD = { n: a.n, t: a.t };
+    else if (a.k === 'moveDie') p.dur.moveDie = { n: a.n, t: a.t };
+    else if (a.k === 'fixA') p.dur.fixA = { n: 1, t: a.t };
+    else if (a.k === 'fixD') p.dur.fixD = { n: 1, t: a.t };
+    else if (a.k === 'gs') p.dur.gs = { n: 1, t: a.t };
+    else if (a.k === 'free') fx.jet = a.n;
+    else if (a.k === 'peace') { if (S.truce > 0) return null; S.truce = C.TRUCE_TURNS * nP(S); }
     else if (a.k === 'ring') { if ((p.ringN || 0) >= C.RING_MAX) return null; p.ringN = (p.ringN || 0) + a.n; }
     else if (a.k === 'heal' && C.HP_ON) { if (p.hp >= C.HP_MAX) return null; heal(S, who, a.n, ev); }
     else return null;
-    p.cd[hid] = a.k === 'tele' ? C.TELE_CD : C.ABILITY_CD;
+    if (a.k === 'tele') { p.tpen = p.tpen || {}; p.tpen[hid] = 1; }
+    p.cd[hid] = a.k === 'tele' ? C.TELE_CD : (a.cd || C.ABILITY_CD);
     ev.push({ t: 'ability', who: who, hero: hid });
     handEv(S, who, ev);
     return ev;
@@ -994,9 +1009,11 @@
       var k2 = D.ABILITIES[hid2].fx.k;
       if (k2 === 'defDie') { if (behind && p.fx.defDie < 1) { var e4 = useAbility(S, who, hid2); if (e4) ev.push.apply(ev, e4); } return; }
       if (k2 === 'ring') { if ((p.ringN || 0) < C.RING_MAX) { var e6 = useAbility(S, who, hid2); if (e6) ev.push.apply(ev, e6); } return; }
-      if (k2 === 'buffAtk' || k2 === 'buffDef' || k2 === 'buffInt' || k2 === 'charge' || k2 === 'moveBuff') {
-        var dk2 = { buffAtk: 'atk', buffDef: 'def', buffInt: 'int', charge: 'charge', moveBuff: 'move' }[k2];
-        if (!durOn(p, dk2) && (k2 === 'moveBuff' ? !inZone : near || behind)) { var e7 = useAbility(S, who, hid2); if (e7) ev.push.apply(ev, e7); }
+      if (k2 === 'free') { if (!inZone) { var e8 = useAbility(S, who, hid2); if (e8) ev.push.apply(ev, e8); } return; }
+      if (k2 === 'peace') { if (!(S.truce > 0) && oppLead > myLead + 6 && behind0(S, who, st)) { var e9 = useAbility(S, who, hid2); if (e9) ev.push.apply(ev, e9); } return; }
+      if (k2 === 'buffAtk' || k2 === 'buffDef' || k2 === 'buffInt' || k2 === 'charge' || k2 === 'moveBuff' || k2 === 'dieA' || k2 === 'dieD' || k2 === 'moveDie' || k2 === 'fixA' || k2 === 'fixD' || k2 === 'gs') {
+        var dk2 = { buffAtk: 'atk', buffDef: 'def', buffInt: 'int', charge: 'charge', moveBuff: 'move', dieA: 'dieA', dieD: 'dieD', moveDie: 'moveDie', fixA: 'fixA', fixD: 'fixD', gs: 'gs' }[k2];
+        if (!durOn(p, dk2) && (k2 === 'moveBuff' || k2 === 'moveDie' ? !inZone : near || behind)) { var e7 = useAbility(S, who, hid2); if (e7) ev.push.apply(ev, e7); }
         return;
       }
       if (k2 === 'tele') {
