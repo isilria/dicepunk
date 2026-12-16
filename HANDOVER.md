@@ -948,3 +948,6 @@ grant select, insert on chat to anon;
   charm=여신의 신발(3턴 이동 주사위+1, dur.moveDie) / coord=4칸 전후진(COORD_RANGE 4) / jet=날개(앞 1~12칸 자유이동, WING_RANGE) / odd·even=홀수·짝수 저주(마지막 주사위 1개 파괴) / rollback=오리발 / swap=체인지(양측 최종값 교환) / selfdestruct=자폭 / truce=비둘기(5턴, PIGEON_TURNS) / trap=왕폭탄(걸린 파티 시작지점, 6턴 유지) / reroll=발키리의 창(전투 시작 때, 상대 주사위 수의 절반 복사) / twin=지혜의 반지(영구 판정+1, 최대 3장) / format=아마게돈(지력 제외 능력치 반감: 사용자 3턴·상대 2턴, dur.arma) / ration·powder=어빌리티 +50%·+25%(내 재사용 대기 -2/-1) / shield·counter=어빌리티 -25%·-50%(상대 재사용 대기 +1/+2).
 - 단순화: 원작 어빌리티 게이지 대신 쿨다운 가감으로 처리. 키퍼 A/B/C(몬스터 소환)·신의 저주(타일 변환)는 미구현. 한 턴 1장 제한도 미적용.
 - AI 카드 사용 조건도 새 의미에 맞게 교체(rules.js autoPlan).
+
+## v0.63.1 — 새 아이템 카드 그림 21장 교체
+- web/img/ui_item_*.png 17종을 새 원작 아이템 의미에 맞는 그림으로 교체. 새로 들어온 ui_item_keeper_a/b/c, ui_item_godcurse 는 아직 게임에서 쓰지 않음(키퍼 소환·신의 저주 구현 대기, 몬스터/이펙트/타일 소품 납품 후).
