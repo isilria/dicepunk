@@ -11,7 +11,7 @@
     HP_RESPAWN: 8,         // HP가 0이 되면 시작점으로 귀환해서 이 값으로 회복
     ROUT_DIFF: 7,          // 원작: 판정 차이가 이 값 이상이면 진 쪽은 시작점으로 귀환
     PUSH_CAP: 6,           // 전투 패배 시 최대 밀려나는 칸 수
-    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, FIX_VAL: 14, GS_ATK: 12, GS_DEF: 9, HAND_MAX: 3, START_CARDS: 2, TIDE_TRIES: 3, RANDOM_TILES: true, DOUBLE_BONUS: 2, TRAP_TURNS: 3, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 6, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: false, TIME_ATTR: false, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
+    SUPPLY_HEAL: 4, TREASURE_HEAL: 6, TREASURE_BUFF: 3, ABILITY_CD: 4, FIX_VAL: 14, GS_ATK: 12, GS_DEF: 9, HAND_MAX: 5, START_CARDS: 3, PIGEON_TURNS: 5, WING_RANGE: 12, RING_MAX_ITEM: 3, TIDE_TRIES: 3, RANDOM_TILES: true, DOUBLE_BONUS: 2, TRAP_TURNS: 6, PASS_FIGHT: false, PASS_CONT: false, RING_MAX: 1, COUNTER_BACK: 3, CURSE_TURNS: 2, ROLLBACK_TURNS: 6, TRUCE_TURNS: 2, COORD_RANGE: 4, JET_MIN: 3, JET_MAX: 12, CHARGE_ATK: 0, VEHICLE_ON: true, VEHICLE_TURNS: 3, TELE_CD: 14, OPEN_MAPS: ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'], TIME_ON: false, TIME_ATTR: false, TIME_TURNS: 14, TIME_PERIOD: 3, TIME_PHASES: ['morning', 'dusk', 'night'], MORNING_MOVE: 1, DUSK_ATK: 1, NIGHT_TELE_MINUS: 1, FLAG_SKIP: 1, BUDGETS: [20, 25, 30], BUDGET_DEFAULT: 25, MAX_HIGH: 2, HIGH_COST: 9, DEF_GUARD: 0.5, INT_MUL: 1.5, TRAP_SKIP: 2, STALL_CREDIT: 2, GANG_TURNS: 3, GANG_SNIPE: 2, GANG_MOVE: 2, GANG_TURRET_BACK: 2, SUPPLY_CARD_CHANCE: 0.5,
     DRUM_BUFF: 2,
     NET_ATK_SUP: 4,        // 넷러너가 지원일 때 공격 보조에 더해지는 값
     DECK_SUP: 0,           // 덱커가 지원일 때 공격·방어 보조 양쪽에 더해지는 값
@@ -223,23 +223,23 @@
   };
   // 아이템 카드 (손패 최대 CFG.HAND_MAX장, 내 차례 주사위를 굴리기 전에 쓴다)
   var CARDS = {
-    charm:  { name: '이동강화',   desc: '이번 이동 +3칸' },
-    ration: { name: '지연감소',   desc: '다음 전투에서 지면 후퇴 -3칸' },
-    powder: { name: '공격강화',   desc: '다음 전투 내 합계 +3' },
-    shield: { name: '공격방해',   desc: '다음 전투 상대 합계 -2' },
-    trap:   { name: '함정',       desc: '이번 이동이 끝난 칸에 3턴 함정. 걸린 상대 말은 멈추고 2턴 쉰다' },
-    reroll: { name: '거위발',     desc: '전투가 시작될 때 쓰면 이번 전투 주사위를 두 번 굴려 높은 쪽을 쓴다' },
-    twin:   { name: '트윈 코어',  desc: '다음 전투에서 공격이든 방어든 주사위 +2개' },
-    jet:    { name: '제트 부스터', desc: '이번 이동을 3~12칸 중 무작위로 전진' },
-    coord:  { name: '좌표 보정기', desc: '현재 칸에서 앞뒤 1~6칸 중 원하는 칸으로 이동' },
-    odd:    { name: '홀수 바이러스', desc: '2턴간 상대 주사위 눈 합이 홀수면 상대 주사위 3개 무효' },
-    even:   { name: '짝수 바이러스', desc: '2턴간 상대 주사위 눈 합이 짝수면 상대 주사위 3개 무효' },
-    rollback: { name: '롤백 패치', desc: '6턴 안에 전투에서 지면 그 전투를 무효로 하고 한 번 더 붙는다' },
-    swap:   { name: '데이터 스왑', desc: '다음 전투에서 지고 있으면 내 주사위 값과 상대 주사위 값을 맞바꾼다' },
-    counter: { name: '카운터 해킹', desc: '2턴간 전투에서 지면 이긴 상대 말도 3칸 후퇴' },
-    format: { name: '시스템 포맷', desc: '내 다른 카드 1장과 상대 카드 전부를 삭제' },
-    truce:  { name: '휴전 드론',  desc: '2턴간 말끼리의 전투가 없다(몹 전투는 그대로)' },
-    selfdestruct: { name: '자폭 프로토콜', desc: '말끼리 전투가 시작될 때 쓰면 둘 다 시작점으로 돌아간다(전투 없음)' },
+    charm:  { name: '여신의 신발',   desc: '3턴간 이동 주사위 1개 추가' },
+    ration: { name: '어빌리티 +50%',   desc: '내 능력 재사용 대기 2턴 단축' },
+    powder: { name: '어빌리티 +25%',   desc: '내 능력 재사용 대기 1턴 단축' },
+    shield: { name: '어빌리티 -25%',   desc: '상대 능력 재사용 대기 1턴 증가' },
+    trap:   { name: '왕폭탄',       desc: '이번 이동이 끝난 칸에 폭탄 설치(6턴). 걸린 상대 파티는 시작지점으로' },
+    reroll: { name: '발키리의 창',     desc: '전투가 시작될 때 쓰면 상대 주사위 개수의 절반(내림)을 복사해 내 주사위에 더한다' },
+    twin:   { name: '지혜의 반지',  desc: '게임이 끝날 때까지 전투 판정 합계 +1 (최대 3장)' },
+    jet:    { name: '날개', desc: '앞쪽 1~12칸 중 원하는 칸으로 이동' },
+    coord:  { name: '4칸 전후진', desc: '앞뒤 1~4칸 중 원하는 칸으로 이동' },
+    odd:    { name: '홀수 저주', desc: '2턴간 상대 주사위 눈 합이 홀수면 상대 마지막 주사위 파괴' },
+    even:   { name: '짝수 저주', desc: '2턴간 상대 주사위 눈 합이 짝수면 상대 마지막 주사위 파괴' },
+    rollback: { name: '오리발', desc: '6턴 안에 전투에서 지면 그 전투를 무효로 하고 한 번 더 붙는다' },
+    swap:   { name: '체인지', desc: '다음 전투에서 지고 있으면 양측 최종 값을 맞바꾼다' },
+    counter: { name: '어빌리티 -50%', desc: '상대 능력 재사용 대기 2턴 증가' },
+    format: { name: '아마게돈', desc: '내 차례부터 3턴(상대는 2턴) 모든 말의 지력 외 능력치 반감' },
+    truce:  { name: '비둘기',  desc: '5턴간 말끼리의 전투가 없다(몹 전투는 그대로)' },
+    selfdestruct: { name: '자폭', desc: '말끼리 전투가 시작될 때 쓰면 둘 다 시작점으로 돌아간다(전투 없음)' },
     atkdie: { name: '공격주사위', desc: '다음 공격 때 주사위 1개 추가' },
     defdie: { name: '방어주사위', desc: '다음 방어 때 주사위 1개 추가' }
   };

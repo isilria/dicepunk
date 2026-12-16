@@ -101,7 +101,8 @@
   function sideRoll(S, player, st, kind, rng) {
     var main = kind === 'atk' ? atkHero(st) : defHero(st), intH = supHero(st);
     var fx = player.fx;
-    var n = (kind === 'atk' ? main.stats.atk + fx.atkDie + durN(player, 'dieA') : main.stats.def + fx.defDie + durN(player, 'dieD')) + (fx.twin || 0);
+    var hv = durOn(player, 'arma') ? 0.5 : 1;       // 아마게돈: 지력 외 능력치 반감(내림)
+    var n = (kind === 'atk' ? Math.floor(main.stats.atk * hv) + fx.atkDie + durN(player, 'dieA') : Math.floor(main.stats.def * hv) + fx.defDie + durN(player, 'dieD')) + (fx.twin || 0);
     if (player.tpen && player.tpen[main.id]) n = Math.max(1, n - 1);       // 순간이동 후유증: 쓴 말은 공/방 주사위 1개 감소(게임 끝까지)
     var dice = roll(rng, n), advUsed = false;
     if (fx.adv) { var d2 = roll(rng, n); advUsed = true; if (sum(d2) > sum(dice)) dice = d2; }       // 학익진: 두 번 굴려 높은 쪽
@@ -112,7 +113,7 @@
     if (fixOn) dice = [C.FIX_VAL];                                                  // Destroy/Block: 판정 눈 합 고정
     else if (gsOn) { var gsv = kind === 'atk' ? C.GS_ATK : C.GS_DEF; if (sum(dice) < gsv) dice = [gsv]; }       // GS: 최소 눈 합 보장
     var cursed = false;
-    if (player.curse && player.curse.t > 0 && sum(dice) % 2 === player.curse.par) { dice = dice.slice(3); cursed = true; }     // 바이러스: 눈 합의 홀짝이 맞으면 주사위 3개 무효
+    if (player.curse && player.curse.t > 0 && sum(dice) % 2 === player.curse.par) { dice = dice.slice(0, -1); cursed = true; }     // 바이러스: 눈 합의 홀짝이 맞으면 주사위 3개 무효
     var support = supportOf(S, intH, kind) + durN(player, 'int');
     var mod = attrBonus(S.mapAttr, main, kind);
     var buff = (player.buff || 0) + (player.ringN || 0) + durN(player, kind === 'atk' ? 'atk' : 'def') + (kind === 'atk' && durOn(player, 'charge') ? C.CHARGE_ATK : 0);
@@ -371,14 +372,14 @@
 
   function fightMob(S, who, st, mob, ev) {
     var me = S.players[who];
-    if (wantReroll(S, who, ev)) me.fx.adv = true;
+    if (wantReroll(S, who, ev)) me.fx.atkDie += Math.floor(mob.dice / 2);       // 발키리의 창: 상대 주사위 개수의 절반을 복사
     var a = sideRoll(S, me, st, 'atk', S.rng);
     var md = roll(S.rng, mob.dice);
     var snipe = oppGang(S, who, 'sniper') ? C.GANG_SNIPE : 0; if (snipe) a.total = Math.max(0, a.total - snipe); a.snipe = snipe;
     var shield = me.fx.foeMinus; me.fx.foeMinus = 0;
     var mt = Math.max(0, sum(md) + mob.bonus - mob.wear - shield);   // 도전이 실패할 때마다 몹이 지쳐서(wear) 점점 약해진다
     if (me.fx.swap) {
-      var sa2 = sum(a.dice), sm = sum(md), na2 = a.total - sa2 + sm, nm = mt - sm + sa2;
+      var na2 = mt, nm = a.total;
       if (a.total < mt && na2 >= nm) { a.total = na2; mt = nm; a.swapped = true; }
       me.fx.swap = false;
     }
@@ -404,8 +405,8 @@
   function fightPvp(S, who, st, oppSt, ev, foe) {
     if (foe == null) { var fo = foeStackAt(S, who, oppSt.pos); foe = fo ? fo.j : foeIdx(S, who); }
     var me = S.players[who], opp = S.players[foe];
-    if (wantReroll(S, who, ev)) me.fx.adv = true;
-    if (wantReroll(S, foe, ev)) opp.fx.adv = true;
+    if (wantReroll(S, who, ev)) me.fx.atkDie += Math.floor(defHero(oppSt).stats.def / 2);      // 발키리의 창: 상대 주사위 개수의 절반(내림)을 복사
+    if (wantReroll(S, foe, ev)) opp.fx.defDie += Math.floor((atkHero(st).stats.atk + me.fx.atkDie) / 2);
     if (wantBlast(S, who, st, oppSt, ev, foe) || wantBlast(S, foe, st, oppSt, ev, foe)) {      // 자폭: 둘 다 시작점으로
       var bt = st.pos; st.pos = 0; oppSt.pos = 0;
       ev.push({ t: 'blast', who: who, foe: foe, sid: st.id, oid: oppSt.id, tile: bt });
@@ -419,7 +420,7 @@
     var snA = (opp.gang && opp.gang.k === 'sniper') ? C.GANG_SNIPE : 0, snD = (me.gang && me.gang.k === 'sniper') ? C.GANG_SNIPE : 0;   // 저격수: 상대 판정 -2
     if (snA) a.total = Math.max(0, a.total - snA); if (snD) d.total = Math.max(0, d.total - snD); a.snipe = snA; d.snipe = snD;
     ['swap'].forEach(function () {                       // 데이터 스왑: 지고 있을 때만 내 주사위 합과 상대 주사위 합을 맞바꾼다
-      var sa = sum(a.dice), sd = sum(d.dice), na = a.total - sa + sd, nd = d.total - sd + sa;
+      var na = d.total, nd = a.total;                    // 체인지: 양측 최종 값을 맞바꾼다
       if (me.fx.swap && !(a.total > d.total) && na > nd) { a.total = na; d.total = nd; a.swapped = true; }
       else if (opp.fx.swap && a.total > d.total && !(na > nd)) { a.total = na; d.total = nd; d.swapped = true; }
       me.fx.swap = false; opp.fx.swap = false;
@@ -462,7 +463,8 @@
       var trj = foeTrapAt(S, who, st.pos);
       if (trj >= 0 && st.pos !== D.GOAL) {                 // 함정: 걸리면 그 자리에서 멈추고 2턴 쉰다
         ev.push({ t: 'trapHit', who: trj, victim: who, sid: st.id, tile: st.pos });
-        st.skip = C.TRAP_SKIP; S.players[trj].trap = null;
+        S.players[trj].trap = null; var bf = st.pos; st.pos = 0;                  // 왕폭탄: 걸린 파티는 시작지점으로
+        ev.push({ t: 'push', who: who, sid: st.id, from: bf, to: 0, reason: 'bomb' });
         return;
       }
       if (st.pos === D.GOAL) { S.winner = who; ev.push({ t: 'win', who: who }); return; }
@@ -697,7 +699,7 @@
         doTeleport(S, who, st, ev);
         if (S.winner === null) mergeIfMet(S, who, st, ev);
       } else if (moved) {
-      var kind = moveDiceKind(st);
+      var kind = durOn(me, 'arma') ? 1 : moveDiceKind(st);
       var bias = me.fx.bias || 0; me.fx.bias = 0;
       var dice = rollMove(S.rng, kind, bias), advUsed = me.fx.moveAdv;
       if (advUsed) { var d2 = rollMove(S.rng, kind, bias); if (sum(d2) > sum(dice)) dice = d2; }    // 홍의장군: 두 번 굴려 높은 쪽
@@ -768,7 +770,7 @@
     else if (a.k === 'fixD') p.dur.fixD = { n: 1, t: a.t };
     else if (a.k === 'gs') p.dur.gs = { n: 1, t: a.t };
     else if (a.k === 'free') fx.jet = a.n;
-    else if (a.k === 'peace') { if (S.truce > 0) return null; S.truce = C.TRUCE_TURNS * nP(S); }
+    else if (a.k === 'peace') { if (S.truce > 0) return null; S.truce = C.PIGEON_TURNS; }
     else if (a.k === 'ring') { if ((p.ringN || 0) >= C.RING_MAX) return null; p.ringN = (p.ringN || 0) + a.n; }
     else if (a.k === 'heal' && C.HP_ON) { if (p.hp >= C.HP_MAX) return null; heal(S, who, a.n, ev); }
     else return null;
@@ -779,8 +781,8 @@
     return ev;
   }
   // 좌표 보정기: 앞뒤 d칸(1~6)으로 확정 이동할 수 있는 칸인가
-  function coordTarget(S, who, st, d) {
-    if (!d || Math.abs(d) > C.COORD_RANGE) return -1;
+  function coordTarget(S, who, st, d, wing) {
+    if (!d || (wing ? (d < 1 || d > C.WING_RANGE) : Math.abs(d) > C.COORD_RANGE)) return -1;
     var cur = D.MAP[st.pos]; if (cur.blk >= 0) return -1;
     var to = d > 0 ? walk(st.pos, d) : backPos(st.pos, -d);
     if (to === st.pos || to === 0) return -1;
@@ -789,40 +791,40 @@
     if (foeStackAt(S, who, to)) return -1;
     return to;
   }
+  function anyCdP(pl) { for (var h in pl.cd) if (pl.cd[h] > 0) return true; return false; }
   function useCard(S, who, idx, arg) {
     var fj = foeIdx(S, who), p = S.players[who], opp = S.players[fj];
     if (!canAct(S, who) || idx < 0 || idx >= p.cards.length || p.cards[idx] === 'reroll' || p.cards[idx] === 'selfdestruct') return null;     // 거위발·자폭은 전투 시작 때만
     var cid = p.cards[idx];
     if (cid === 'trap' && (p.trap || p.fx.trap)) return null;
     var cst = null, cto = -1;
-    if (cid === 'coord') {
+    if (cid === 'coord' || cid === 'jet') {
       cst = arg && arg.sid != null ? findStack(p, arg.sid) : null;
       if (!cst || stuckOf(cst)) return null;
-      cto = coordTarget(S, who, cst, arg.d); if (cto < 0) return null;
+      cto = coordTarget(S, who, cst, arg.d, cid === 'jet'); if (cto < 0) return null;
     }
-    if (cid === 'format' && !opp.cards.length && p.cards.length < 2) return null;
+    var anyCd = function (pl) { for (var h in pl.cd) if (pl.cd[h] > 0) return true; return false; };
+    if ((cid === 'powder' || cid === 'ration') && !anyCd(p)) return null;
+    if (cid === 'twin' && (p.ringN || 0) >= C.RING_MAX_ITEM) return null;
     var id = p.cards.splice(idx, 1)[0], ev = [], fx = p.fx;
     ev.push({ t: 'card', who: who, foe: fj, card: id });
-    if (id === 'charm') fx.moveBonus += 3;
-    else if (id === 'ration') { if (C.HP_ON) heal(S, who, 4, ev); else fx.guard += 3; }
-    else if (id === 'powder') fx.fightPlus += 3;
-    else if (id === 'shield') fx.foeMinus += 2;
+    var adjCd = function (pl, dv) { for (var h in pl.cd) pl.cd[h] = Math.max(0, pl.cd[h] + dv); };
+    var others = function (dv) { S.players.forEach(function (pl, ix) { if (ix !== who) adjCd(pl, dv); }); handEv(S, fj, ev); };
+    if (id === 'charm') p.dur.moveDie = { n: 1, t: 3 };                       // 여신의 신발: 3턴간 이동 주사위 1개 추가
+    else if (id === 'ration') adjCd(p, -2);                                  // 어빌리티 +50%
+    else if (id === 'powder') adjCd(p, -1);                                  // 어빌리티 +25%
+    else if (id === 'shield') others(1);                                     // 어빌리티 -25%
+    else if (id === 'counter') others(2);                                    // 어빌리티 -50%
     else if (id === 'atkdie') fx.atkDie += 1;
     else if (id === 'defdie') fx.defDie += 1;
     else if (id === 'trap') fx.trap = 1;
-    else if (id === 'twin') fx.twin += 2;
-    else if (id === 'jet') fx.jet = C.JET_MIN + Math.floor(S.rng() * (C.JET_MAX - C.JET_MIN + 1));
+    else if (id === 'twin') p.ringN = (p.ringN || 0) + 1;                    // 지혜의 반지: 게임이 끝날 때까지 판정 +1
     else if (id === 'odd' || id === 'even') opp.curse = { par: id === 'odd' ? 1 : 0, t: C.CURSE_TURNS };
     else if (id === 'rollback') p.dur.rollback = { n: 1, t: C.ROLLBACK_TURNS };
     else if (id === 'swap') fx.swap = true;
-    else if (id === 'counter') p.dur.counter = { n: 1, t: C.CURSE_TURNS };
-    else if (id === 'truce') S.truce = C.TRUCE_TURNS * nP(S);
-    else if (id === 'format') {
-      var lo = -1, lv = 99; p.cards.forEach(function (c, i) { if ((D.SELL[c] || 0) < lv) { lv = D.SELL[c] || 0; lo = i; } });
-      var mine = lo >= 0 ? p.cards.splice(lo, 1)[0] : null, gone = opp.cards.splice(0, opp.cards.length);
-      ev.push({ t: 'cardWipe', who: who, foe: fj, mine: mine, theirs: gone });
-      handEv(S, fj, ev);
-    } else if (id === 'coord') {
+    else if (id === 'truce') S.truce = C.PIGEON_TURNS;
+    else if (id === 'format') { S.players.forEach(function (pl, ix) { pl.dur.arma = { n: 1, t: ix === who ? 3 : 2 }; }); handEv(S, fj, ev); }     // 아마게돈
+    else if (id === 'coord' || id === 'jet') {
       var cfrom = cst.pos; cst.pos = cto;
       ev.push({ t: 'coord', who: who, sid: cst.id, from: cfrom, to: cto });
       if (cto === D.GOAL) { S.winner = who; ev.push({ t: 'win', who: who }); }
@@ -978,24 +980,27 @@
     var hold = false;
     if (!p.gang && !inZone) for (var gq = 1; gq <= 12; gq++) { var gt = D.MAP[walk(st.pos, gq)]; if (gt.type === 'gang' && p.credits + sellValue(p) < D.GANGS[gt.gk].price + 3) { hold = true; break; } }
     if (hold && near) near = foeAhead(S, who, st, 4);
-    if ((C.HP_ON ? p.hp <= 7 : near) && p.cards.indexOf('ration') >= 0) { e = useCard(S, who, p.cards.indexOf('ration')); if (e) ev.push.apply(ev, e); }
     if (p.cards.indexOf('charm') >= 0 && !inZone && !hold && (p.cards.length >= 2 || p.gang)) {
       e = useCard(S, who, p.cards.indexOf('charm')); if (e) ev.push.apply(ev, e); }
     function ai1(c, cond) { var k = p.cards.indexOf(c); if (k >= 0 && cond) { var e9 = useCard(S, who, k); if (e9) ev.push.apply(ev, e9); } }
     var fPl = S.players[foeIdx(S, who)], oppLead = leadProg(fPl), myLead = leadProg(p);
-    ai1('jet', !inZone && !hold && !near && (p.cards.length >= 2 || p.gang));
+    if (p.cards.indexOf('jet') >= 0 && !inZone && !hold && !near && (p.cards.length >= 2 || p.gang)) {
+      for (var wd = C.WING_RANGE; wd >= 1; wd--) if (coordTarget(S, who, st, wd, true) >= 0) { var ew = useCard(S, who, p.cards.indexOf('jet'), { sid: st.id, d: wd }); if (ew) ev.push.apply(ev, ew); break; }
+    }
     if (p.cards.indexOf('coord') >= 0 && !inZone && !hold && !near && p.cards.length >= 2) {
       for (var cd2 = C.COORD_RANGE; cd2 >= 1; cd2--) if (coordTarget(S, who, st, cd2) >= 0) { var ec = useCard(S, who, p.cards.indexOf('coord'), { sid: st.id, d: cd2 }); if (ec) { ev.push.apply(ev, ec); } break; }
     }
-    ai1('twin', near);
+    ai1('twin', (p.ringN || 0) < C.RING_MAX_ITEM);
     ai1('odd', near && !fPl.curse && S.rng() < 0.5);
     ai1('even', near && !fPl.curse);
     ai1('rollback', near && !durOn(p, 'rollback'));
     ai1('swap', near && !p.fx.swap);
-    ai1('counter', near && !durOn(p, 'counter'));
-    ai1('format', fPl.cards.length >= 2);
+    var fReady = false; D.ABILITIES && fPl.party && ['atk', 'def', 'int'].forEach(function (r) { if (fPl.cd[fPl.party[r]] === 0) fReady = true; });
+    ai1('counter', fReady && near);
+    ai1('shield', fReady && near);
+    ai1('ration', anyCdP(p)); ai1('powder', anyCdP(p));
+    ai1('format', oppLead > myLead + 10);
     ai1('truce', !(S.truce > 0) && oppLead > myLead + 6 && behind0(S, who, st));
-    if (near) ['powder', 'shield'].forEach(function (c2) { var k = p.cards.indexOf(c2); if (k >= 0) { var e2 = useCard(S, who, k); if (e2) ev.push.apply(ev, e2); } });
     var behind = false;
     behind = behind0(S, who, st);
     if (near) { var ka = p.cards.indexOf('atkdie'); if (ka >= 0) { var ea = useCard(S, who, ka); if (ea) ev.push.apply(ev, ea); } }
@@ -1026,7 +1031,7 @@
     return st;
   }
 
-  function coordTo(S, who, sid, d) { var st = findStack(S.players[who], sid); return st && canAct(S, who) && !stuckOf(st) ? coordTarget(S, who, st, d) : -1; }
+  function coordTo(S, who, sid, d, wing) { var st = findStack(S.players[who], sid); return st && canAct(S, who) && !stuckOf(st) ? coordTarget(S, who, st, d, wing) : -1; }
   function coordOk(S, who, sid, d) { var st = findStack(S.players[who], sid); return !!st && canAct(S, who) && !stuckOf(st) && coordTarget(S, who, st, d) >= 0; }
   G.Rules = { AIW: AIW, coordOk: coordOk, coordTo: coordTo, phaseOf: phaseOf, useAbility: useAbility, useCard: useCard, splitOff: splitOff, usable: usable, createGame: createGame, takeTurn: takeTurn, snapshot: snapshot, restore: restore, mergeNow: mergeNow, refuseMerge: refuseMerge, mulberry32: mulberry32,
               moveDiceKind: moveDiceKind, findStack: findStack, stackInfo: stackInfo, AIW: AIW };

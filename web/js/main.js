@@ -127,9 +127,9 @@
     if (ab.fx.t) { G.Sfx.play(ab.fx.k === 'charge' ? 'aura_on' : 'aura_on', 0.7); }
   }
   // 좌표 보정기: 갈 수 있는 앞뒤 1~6칸을 하얗게 빛내고, 그 칸을 누르면 이동한다
-  function pickCoord() {
+  function pickCoord(wing) {
     var st = pickSel(), tiles = [], seen = {};
-    [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].forEach(function (d) { var to = R.coordTo(S, 0, st.id, d); if (to >= 0 && !seen[to]) { seen[to] = 1; tiles.push({ i: to, d: d }); } });
+    (wing ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [-4, -3, -2, -1, 1, 2, 3, 4]).forEach(function (d) { var to = R.coordTo(S, 0, st.id, d, wing); if (to >= 0 && !seen[to]) { seen[to] = 1; tiles.push({ i: to, d: d }); } });
     var box = $('coordPick'); if (!tiles.length) return Promise.resolve(null);
     $('coordGrid').innerHTML = ''; box.classList.add('on'); G.Sfx.play('ui_click'); board.setFollow(true);
     $('coordCancel').onclick = function () { G.Sfx.play('ui_cancel'); board.endPick(null); };
@@ -370,7 +370,7 @@
       if (view.curse[who]) chips += '<span class="chip">' + (view.curse[who].par ? '홀수' : '짝수') + ' 바이러스 ' + view.curse[who].t + '턴</span>';
       if (view.truce > 0) chips += '<span class="chip">휴전 ' + Math.ceil(view.truce / 2) + '턴</span>';
       if (fx.twin) chips += '<span class="chip">주사위 +' + fx.twin + '개</span>';
-      if (fx.jet) chips += '<span class="chip">제트 부스터</span>';
+      if (fx.jet) chips += '<span class="chip">이동 확정</span>';
       if (fx.swap) chips += '<span class="chip">데이터 스왑</span>';
       chips += '<span class="chip cr"><img src="img/ui_credit.png" alt="">' + (view.credits[who] || 0) + '</span>';
       if (view.gang[who]) chips += '<span class="chip gg" title="' + D.GANGS[view.gang[who].k].desc + '">' + D.GANGS[view.gang[who].k].name + ' · ' + view.gang[who].turns + '턴</span>';
@@ -709,7 +709,7 @@
         await sleep(250);
         break;
       }
-      case 'rerollUse': { addLog((who === ME && humanCount === 1 ? '내' : WHO[who]) + ' 거위발 사용! 전투 주사위를 두 번 굴립니다', CLS[e.who]); G.Sfx.play('card_use', 0.8); break; }
+      case 'rerollUse': { addLog((who === ME && humanCount === 1 ? '내' : WHO[who]) + ' 발키리의 창 사용! 상대 주사위 개수의 절반을 복사합니다', CLS[e.who]); G.Sfx.play('card_use', 0.8); break; }
       case 'rerollAsk': case 'rerollNo': case 'passAsk': case 'passNo': case 'forkAsk': case 'gangAsk': case 'specialAsk': break;
       case 'stall': {
         view.taken[e.tile] = true; board.tileFx(D.MAPID + '_special', e.tile);
@@ -845,11 +845,11 @@
         break;
       }
       case 'cardWipe': {
-        addLog(WHO[who] + ' 시스템 포맷! 내 카드 ' + (e.mine ? 1 : 0) + '장, 상대 카드 ' + e.theirs.length + '장 삭제', CLS[who]);
+        addLog(WHO[who] + ' 아마게돈!', CLS[who]);
         break;
       }
       case 'coord': {
-        addLog(WHO[who] + ' 좌표 보정: ' + e.from + ' → ' + e.to + '칸', CLS[who]);
+        addLog(WHO[who] + ' 이동: ' + e.from + ' → ' + e.to + '칸', CLS[who]);
         board.stackFx('fx_use_tele', who, e.sid, { scale: 0.9 });
         await sleep(300);
         vst(who, e.sid).pos = e.to; board.setDisp(who, e.sid, e.to); refresh(); lastTile[who] = e.to;
@@ -858,7 +858,7 @@
         break;
       }
       case 'blastUse': {
-        addLog(WHO[who] + ' 자폭 프로토콜 발동!', CLS[who]);
+        addLog(WHO[who] + ' 자폭!', CLS[who]);
         cardPopup('selfdestruct'); cardFx('selfdestruct', who);
         await sleep(1500);
         break;
@@ -872,10 +872,10 @@
         break;
       }
       case 'rollback': {
-        addLog(WHO[who] + ' 롤백 패치! 진 전투를 무효로 하고 다시 붙는다', CLS[who]);
+        addLog(WHO[who] + ' 오리발! 진 전투를 무효로 하고 다시 붙는다', CLS[who]);
         G.Sfx.play('card_rollback', 0.9);
         board.stackFx('fx_card_rollback', who, (view.stacks[who][0] || {}).id);
-        await balloon('<div class="bt">롤백 패치!</div><div class="sub">진 전투를 되감고 다시 붙는다</div>', 1000);
+        await balloon('<div class="bt">오리발!</div><div class="sub">진 전투를 되감고 다시 붙는다</div>', 1000);
         break;
       }
       case 'counter': {
@@ -907,15 +907,15 @@
       case 'trapSet':
         view.traps[who] = { pos: e.tile, turns: D.CFG.TRAP_TURNS }; refresh();
         board.tileFx('trap_set', e.tile); G.Sfx.play('card_use', 0.8);
-        addLog(WHO[who] + ' 함정 설치! (' + D.CFG.TRAP_TURNS + '턴 유지)', CLS[who]);
+        addLog(WHO[who] + ' 왕폭탄 설치! (' + D.CFG.TRAP_TURNS + '턴 유지)', CLS[who]);
         await sleep(450);
         break;
       case 'trapHit': {
         var vict = who; if (vst(e.victim, e.sid)) vst(e.victim, e.sid).pos = e.tile; refresh();
         board.tileFx('trap_hit', e.tile); G.Sfx.play('mob');
-        addLog(WHO[e.victim] + ' 함정에 걸림! ' + D.CFG.TRAP_SKIP + '턴 쉼', CLS[e.victim]);
+        addLog(WHO[e.victim] + ' 왕폭탄에 걸림! 시작지점으로', CLS[e.victim]);
         view.traps[vict] = null; refresh();
-        await balloon('<div class="bt">함정!</div><div class="sub">' + D.CFG.TRAP_SKIP + '턴 쉽니다</div>', 1000);
+        await balloon('<div class="bt">왕폭탄!</div><div class="sub">시작지점으로 돌아갑니다</div>', 1000);
         break;
       }
       case 'trapEnd':
@@ -991,7 +991,7 @@
         if (atFight && !fwOn) { c.style.cursor = 'help'; }
         (function (idx, cid) { c.onclick = function () {
           if (cid === 'reroll' || cid === 'selfdestruct') { if (fightWin && fightWin.cid === cid) fightWin.pick(true); return; }
-          if (cid === 'coord') { pickCoord().then(function (arg) { if (arg) act(function () { return R.useCard(S, ME, idx, arg); }, { o: 'card', idx: idx, arg: arg }); }); return; }
+          if (cid === 'coord' || cid === 'jet') { pickCoord(cid === 'jet').then(function (arg) { if (arg) act(function () { return R.useCard(S, ME, idx, arg); }, { o: 'card', idx: idx, arg: arg }); }); return; }
           act(function () { return R.useCard(S, ME, idx); }, { o: 'card', idx: idx }); }; })(i, id);
       } else { c.className = 'abtn empty'; c.innerHTML = ''; c.disabled = true; }
       var slot = document.createElement('div'); slot.className = 'cslot'; slot.appendChild(c);
