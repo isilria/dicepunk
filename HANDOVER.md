@@ -926,3 +926,7 @@ grant select, insert on chat to anon;
 - 구라 시리즈 배정: 구라딘 순간이동, 구라자드 팀지력+, 구라모드·꾸안 이동A, 구파랑 지력A, 구리스티앙 FreeWarp, 구미안 Peace, 구몬트 Keeper, 꾸가면 Destroy, 꾸지슈카·꾸슈레이 공격A, 꾸태자 GS, 꾸이델룬 ExWarp, 꾸블라 방어A.
 - 일부 코스트 재조정(herobal 3000판 std 0.07).
 - 보류 캐릭터 15~30 예정 능력: held_chars/pending_15_30.md 참고.
+
+## v0.60.1 — 구 시리즈만 출전
+- data.js: `ALL_HEROES`(전원) 중 id가 `pomi*`인 14명만 `HEROES`로 출전. 기존 캐릭터 35명은 `ARCHIVED_HEROES`에 보관(에셋·ABILITIES·COST·DESC 그대로). 복귀: `GU_ONLY=false`.
+- main.js NEWF 목록에 보관 영웅이 있어도 오류 없도록 filter(Boolean).

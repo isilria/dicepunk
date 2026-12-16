@@ -37,7 +37,7 @@
   // stats: move 이동(1=6면체 1개, 2=4면체 2개) / atk 공격 / def 방어 / int 지력 (주사위 개수 또는 보조값)
   // ⚠ 아래 영웅 이름은 임시(가칭)입니다. 최종 이름이 정해지면 name만 바꾸면 됩니다. (tier: 밸류어블/노멀/베이직 체스맨, fac: 솔로/기업/스프롤)
   // ⚠ 아래 영웅 이름은 임시(가칭)입니다. 최종 이름이 정해지면 name만 바꾸면 됩니다. (tier: 밸류어블/노멀/베이직 체스맨, fac: 솔로/기업/스프롤)
-  var HEROES = [
+  var ALL_HEROES = [
     { id: 'chungmu', name: '해무', attr: 'chaek', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 2, atk: 1, def: 2, int: 5 } },
     { id: 'jingbi', name: '막심', attr: 'chaek', tier: '노멀 체스맨', fac: '넷러너', stats: { move: 1, atk: 1, def: 3, int: 4 } },
     { id: 'hongui', name: '진홍', attr: 'pung', tier: '노멀 체스맨', fac: '피지컬', stats: { move: 1, atk: 3, def: 2, int: 1 } },
@@ -94,6 +94,10 @@
     '덱커':   { short: '방어 전문', desc: '방어 3~4, 공격 1~2, 지원 2~3. 방어 자리에서 가장 단단해요. 능력은 후퇴 줄이기, 방어 강화, 이동 위주.' }
   };
   var HERO_BY_ID = {};
+  // 구 시리즈(id가 pomi로 시작)만 출전. 기존 캐릭터는 ARCHIVED_HEROES에 보관(에셋·능력·코스트·소개도 그대로 남아 있음). CFG.GU_ONLY=false 로 되돌리면 전원 복귀.
+  var GU_ONLY = true;
+  var HEROES = ALL_HEROES.filter(function (h) { return !GU_ONLY || /^pomi/.test(h.id); });
+  var ARCHIVED_HEROES = ALL_HEROES.filter(function (h) { return HEROES.indexOf(h) < 0; });
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
@@ -455,7 +459,7 @@
   var THEME_ORDER = ['seoul', 'tokyo', 'singapore', 'newyork', 'prague'];
 
   G.DATA = {
-    CFG: CFG, ABILITIES: ABILITIES, CARDS: CARDS, SELL: SELL, GANGS: GANGS, GANG_IDS: GANG_IDS, CARD_IDS: CARD_IDS, ATTRS: ATTRS, HEROES: HEROES, DESC: DESC, HERO_BY_ID: HERO_BY_ID, TYPES: TYPES,
+    CFG: CFG, ABILITIES: ABILITIES, CARDS: CARDS, SELL: SELL, GANGS: GANGS, GANG_IDS: GANG_IDS, CARD_IDS: CARD_IDS, ATTRS: ATTRS, HEROES: HEROES, ARCHIVED_HEROES: ARCHIVED_HEROES, DESC: DESC, HERO_BY_ID: HERO_BY_ID, TYPES: TYPES,
     MOB_TYPES: MOB_TYPES, MAP: MAP, GOAL: GOAL, SECRET_START: SECRET_START, PROG: PROG, FORKS: FORKS, MAPID: 'seoul', useMap: useMap, TILE_LABEL: TILE_LABEL,
     TIER_NO: { '밸류어블 체스맨': 1, '노멀 체스맨': 2, '베이직 체스맨': 3 }, TIER_SHORT: { '밸류어블 체스맨': '밸류어블', '노멀 체스맨': '노멀', '베이직 체스맨': '베이직' }, THEMES: THEMES, THEME_ORDER: THEME_ORDER,
     COLS: 8, ROWS: 6

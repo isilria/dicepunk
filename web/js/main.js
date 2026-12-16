@@ -277,7 +277,7 @@
     });
     cards.innerHTML = '';
     var NEWF = ['assassin', 'mage', 'support'];
-    NEWF.map(function (id) { return D.HERO_BY_ID[id]; }).concat(D.HEROES.filter(function (h) { return NEWF.indexOf(h.id) < 0; })).forEach(function (h) {
+    NEWF.map(function (id) { return D.HERO_BY_ID[id]; }).filter(Boolean).concat(D.HEROES.filter(function (h) { return NEWF.indexOf(h.id) < 0; })).forEach(function (h) {
       if (fTier !== '전체' && h.tier !== fTier) return;
       if (fAttr !== '전체' && h.attr !== fAttr) return;
       if (fType !== '전체' && h.fac !== fType) return;
