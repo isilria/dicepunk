@@ -180,14 +180,21 @@
     this.mkDice(this.atkSide, e.atk.dice, 'atk');
     this.mkDice(this.defSide, e.def.dice, e.kind === 'mob' ? 'mob' : 'def');
   };
-  Battle.prototype.rollDice = function (side) {
-    var self = this, jobs = [], i = 0;
-    this.dice.forEach(function (d) {
-      if (d.side !== side || d.state !== 'idle') return;
-      var k = i++;
-      jobs.push(self.wait(k * 90).then(function () { d.state = 'spin'; return self.tween(d, 't', 1, 1000, lin); }).then(function () { d.state = 'done'; }));
-    });
-    return Promise.all(jobs).then(function () { return self.wait(200); });
+  // 주사위는 하나씩 차례로 굴러서, 멈출 때마다 합계가 올라간다.
+  Battle.prototype.rollDice = async function (side) {
+    var self = this, mine = this.dice.filter(function (d) { return d.side === side && d.state === 'idle'; });
+    if (!mine.length) return;
+    var run = 0;
+    this.showTotal(side, 0, '주사위');
+    for (var i = 0; i < mine.length; i++) {
+      var d = mine[i];
+      d.state = 'spin'; G.Sfx.play('dice_shake', 0.5);
+      await this.tween(d, 't', 1, 520, lin);
+      d.state = 'done'; run += d.val;
+      await this.bumpTotal(side, run, '주사위 ' + (i + 1) + '/' + mine.length);
+      await this.wait(90);
+    }
+    await this.wait(120);
   };
 
   // 지원 영웅 연출: 뒤에서 동작을 취하며 머리 위로 +N 이 떠오르고, 합계가 차례로 올라간다.
@@ -211,20 +218,23 @@
     await this.tween(u, 'oy', 0, 220);
     this.setPose(u, 'idle');
   };
-  // 한 쪽 판정 결과 보여 주기: 주사위 합 → 지원 영웅 → 그 밖의 보정 → 최종 합계
+  // 한 쪽 판정 결과 보여 주기: 주사위(하나씩, rollDice) → 지원 영웅 → 속성·버프·카드 보정(뒤의 다른 영웅) → 그 밖의 가감 → 최종 합계
   Battle.prototype.resolveSide = async function (side, r, sub) {
-    var dsum = r.dice.reduce(function (a, b) { return a + b; }, 0), sup = r.support || 0, rest = r.total - dsum - sup;
-    var u = sup > 0 ? this.supUnit(side) : null;
-    if (!u || (!sup && !rest)) { await this.showTotal(side, r.total, sub); return; }
-    var run = dsum;
-    await this.showTotal(side, run, '주사위 ' + dsum);
-    await this.wait(260);
-    run += sup;
-    await this.cheer(u, '+' + sup, '#6ff0e0');
-    await this.bumpTotal(side, run, '주사위 ' + dsum + ' + 지원 ' + sup);
-    await this.wait(200);
-    if (rest !== 0) {
-      var cx = side === 'L' ? 250 : 550;
+    var self = this, dsum = r.dice.reduce(function (a, b) { return a + b; }, 0), run = dsum;
+    if (!this.tot[side]) await this.showTotal(side, run, '주사위 ' + dsum);
+    var list = side === 'L' ? this.L : this.R, intU = r.support > 0 ? this.supUnit(side) : null;
+    var other = null; list.forEach(function (u) { if (u !== list.front && u !== intU && !other) other = u; });
+    var comps = [['지원', r.support || 0, intU || other || list.front], ['속성', r.mod || 0, other || intU || list.front],
+                 ['버프', r.buff || 0, other || intU || list.front], ['카드', r.extra || 0, other || intU || list.front]];
+    for (var i = 0; i < comps.length; i++) {
+      var c = comps[i], n = c[1]; if (!n) continue;
+      await this.wait(160);
+      run += n;
+      await this.cheer(c[2], (n > 0 ? '+' : '−') + Math.abs(n), n > 0 ? (c[0] === '지원' ? '#6ff0e0' : '#ffd23f') : '#ff8a7a');
+      await this.bumpTotal(side, run, c[0] + ' ' + (n > 0 ? '+' : '−') + Math.abs(n));
+    }
+    if (run !== r.total) {                                  // 방해·저격 등 남은 가감
+      var rest = r.total - run, cx = side === 'L' ? 250 : 550;
       this.floats.push({ x: cx, y: 36, text: (rest > 0 ? '+' : '−') + Math.abs(rest), color: rest > 0 ? '#ffd23f' : '#ff8a7a', age: 0, size: 34, life: 1100 });
       await this.wait(160);
     }
