@@ -76,7 +76,7 @@
     { id: 'pomi3', name: '구라모드', attr: 'pung', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 1, atk: 3, def: 2, int: 3 } },     // 원작 루칼드 베라모드: 디스크 / 이동1 공격3 방어2 지력3 / 이동 A
     { id: 'pomi2', name: '구라자드', attr: 'chaek', tier: '밸류어블 체스맨', fac: '넷러너', stats: { move: 2, atk: 1, def: 2, int: 5 } },     // 원작 셰라자드: 컵 / 이동2 공격1 방어2 지력5 / 팀지력+
     { id: 'pomi4', name: '구파랑', attr: 'chaek', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 3, def: 3, int: 2 } },     // 원작 기파랑: 컵 / 지력 A / 167
-    { id: 'pomi5', name: '구리스티앙', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 3, def: 3, int: 2 } },     // 원작 크리스티앙: 소드 / FreeWarp / 187
+    { id: 'pomi5', name: '꾸리스티앙', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 3, def: 3, int: 2 } },     // 원작 크리스티앙: 소드 / FreeWarp / 187
     { id: 'pomi6', name: '구미안', attr: 'chaek', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 4, int: 3 } },     // 원작 팬텀데미안: 컵 / Peace / 205
     { id: 'pomi7', name: '구몬트', attr: 'seong', tier: '밸류어블 체스맨', fac: '덱커', stats: { move: 1, atk: 3, def: 4, int: 2 } },     // 원작 버몬트: 완드 / Keeper / 181
     { id: 'pomi8', name: '꾸가면', attr: 'seong', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 1, atk: 4, def: 3, int: 2 } },     // 원작 철가면: 완드 / Destroy / 182
@@ -102,6 +102,7 @@
     { id: 'pomi28', name: '루꾸랜서드', attr: 'seong', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 2, int: 1 } },
     { id: 'pomi29', name: '꾸엔', attr: 'seong', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 3, int: 1 } },
     { id: 'pomi30', name: '꾸리아', attr: 'seong', tier: '노멀 체스맨', fac: '덱커', stats: { move: 1, atk: 2, def: 3, int: 2 } },
+    { id: 'pomi31', name: '꾸리스티앙2', attr: 'mu', tier: '밸류어블 체스맨', fac: '피지컬', stats: { move: 2, atk: 3, def: 2, int: 3 } },     // 임시 수치(미확정)
     { id: 'd_bar', name: '수아', attr: 'pung', tier: '노멀 체스맨', fac: '덱커', stats: { move: 2, atk: 2, def: 3, int: 3 } },
   ];
   var TYPES = {
@@ -117,7 +118,7 @@
   HEROES.forEach(function (h) { HERO_BY_ID[h.id] = h; });
 
   // v0.38 포인트 드래프트: 영웅마다 비용이 있고, 한 판 편성은 예산 안에서 자유롭게 고른다 (밸런스 시뮬레이션으로 산출)
-  var COST = {"chungmu":6,"jingbi":9,"hongui":11,"jilpung":8,"haengju":7,"jinju":4,"jedok":8,"gwisin":10,"gwiseok":8,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":7,"sudodan":4,"runner":6,"ghostproc":3,"f_brawler":8,"f_racer":9,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":8,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":6,"d_bar":7,"pomi":11,"pomi3":9,"pomi2":6,"pomi4":6,"pomi5":6,"pomi6":8,"pomi7":8,"pomi8":8,"pomi9":5,"pomi10":13,"pomi11":9,"pomi12":8,"pomi13":13,"pomi14":5,"pomi15":3,"pomi16":3,"pomi17":4,"pomi18":4,"pomi19":4,"pomi20":4,"pomi21":4,"pomi22":3,"pomi23":9,"pomi24":10,"pomi25":5,"pomi26":5,"pomi27":5,"pomi28":4,"pomi29":4,"pomi30":6};
+  var COST = {"chungmu":6,"jingbi":9,"hongui":11,"jilpung":8,"haengju":7,"jinju":4,"jedok":8,"gwisin":10,"gwiseok":8,"sugun":8,"assassin":10,"mage":9,"support":5,"seosan":7,"hanum":8,"bukgwan":6,"jungbong":5,"gihyeo":8,"jongin":5,"ganbe":7,"sudodan":4,"runner":6,"ghostproc":3,"f_brawler":8,"f_racer":9,"f_blade":7,"f_gunner":8,"f_hacker":6,"f_idol":8,"f_oracle":6,"f_doll":7,"d_medic":5,"d_guard":6,"d_mech":6,"d_bar":7,"pomi":11,"pomi3":9,"pomi2":6,"pomi4":6,"pomi5":6,"pomi6":8,"pomi7":8,"pomi8":8,"pomi9":5,"pomi10":13,"pomi11":9,"pomi12":8,"pomi13":13,"pomi14":5,"pomi15":3,"pomi16":3,"pomi17":4,"pomi18":4,"pomi19":4,"pomi20":4,"pomi21":4,"pomi22":3,"pomi23":9,"pomi24":10,"pomi25":5,"pomi26":5,"pomi27":5,"pomi28":4,"pomi29":4,"pomi30":6,"pomi31":8};
   HEROES.forEach(function (h) {
     h.cost = COST[h.id] || 6;
     if (h.tier !== '밸류어블 체스맨') h.tier = '노멀 체스맨';      // 등급은 원작처럼 밸류어블/노멀 두 가지만(영웅 데이터에 직접 적는다)
@@ -190,6 +191,7 @@
     pomi28: { name: '수비 태세', short: '방어 +4 (3턴)', desc: '3턴간 방어 최종값 +4 (한 턴 더 유지)', fx: { k: 'buffDef', n: 4, t: 4, cd: 4 } },
     pomi29: { name: '굳건한 방어', short: '방어 주사위 +1 (2턴)', desc: '방어 주사위 1개 추가 (한 턴 더 유지)', fx: { k: 'dieD', n: 1, t: 3, cd: 4 } },
     pomi30: { name: '굳건한 방어', short: '방어 주사위 +1 (2턴)', desc: '방어 주사위 1개 추가 (한 턴 더 유지)', fx: { k: 'dieD', n: 1, t: 3, cd: 4 } },
+    pomi31: { name: '자유 워프', short: 'ExWarp', desc: '이번 이동을 6칸으로 확정', fx: { k: 'free', n: 6, cd: 6 } },     // 임시
     d_bar: { name: '칵테일 투척', short: '팀 이동 주사위 +1 (2턴)', desc: '2턴간 팀 전체 이동 주사위 1개 추가', fx: { k: 'moveDie', n: 1, t: 2, cd: 4 } },
     guigapho: { name: '장갑 돌진', short: '공격 +1개', desc: '다음 공격 때 주사위가 1개 더 굴러간다', fx: { k: 'atkDie', n: 1 } },
     samyeong: { name: '금강 일격', short: '공격 +1개', desc: '다음 공격 때 주사위가 1개 더 굴러간다', fx: { k: 'atkDie', n: 1 } },
@@ -287,6 +289,7 @@
     "pomi28": "안경을 쓴 은발의 팔짱 낀 포메라니안 창병",
     "pomi29": "쌍둥이 올림머리에 중국풍 드레스, 쌍봉을 든 포메라니안",
     "pomi30": "검은 망토에 주황 옷, 팔짱 낀 포메라니안 마법사",
+    "pomi31": "갈색 단발에 흰 터틀넥, 쌍권총을 든 포메라니안",
     "pomi2": "검은 긴 머리에 흰 원피스를 입은 포메라니안 이야기꾼. 소품: 검은 스카프, 손목 붕대",
     "pomi3": "긴 은발의 흰 포메라니안 해커. 소품: 보랏빛 데이터 꼬리, 보라 네온 장식",
     "pomi": "가지 모양 검을 멘 흰 포메라니안 용병. 소품: 형광 연두 목도리, 나뭇가지 검",

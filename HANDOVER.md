@@ -956,3 +956,7 @@ grant select, insert on chat to anon;
 - battle.js `rollDice`: 주사위가 한 개씩 차례로 구르고(520ms) 멈출 때마다 합계가 올라감("주사위 n/N").
 - `resolveSide`: 주사위 뒤에 지원(지력 영웅) → 속성 → 버프 → 카드 보정을 하나씩, 뒤에 선 영웅이 각자 모션(cheer)을 취하며 +N이 뜨고 합계가 오름. 지력 영웅 외 보정(속성·버프·카드)은 뒤의 다른 영웅이 맡음. 방해·저격 등 남은 가감은 마지막에 한 번에.
 - 몹 전투도 같은 흐름. 네트워크/규칙에는 영향 없음(연출만).
+
+## v0.64.1 — 꾸리스티앙2(pomi31) 추가, 구리스티앙→꾸리스티앙
+- pomi5 이름을 '꾸리스티앙'으로 변경. 새 영웅 pomi31 '꾸리스티앙2'(밸류어블·소드, 이동2/공3/방2/지3, cost 8, 어빌리티 ExWarp 6칸 free n6) — 수치·어빌리티는 **임시**(미확정).
+- 에셋 6종(battle/chip/chip_walk/portrait/poster/poster_stand) 추가, assets.js chip_walk 루프 31까지.
